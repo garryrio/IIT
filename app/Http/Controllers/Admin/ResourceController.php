@@ -152,6 +152,12 @@ class ResourceController extends Controller
         if (method_exists($r, 'extraRules')) {
             $rules = array_merge_recursive($rules, $r::extraRules($model->exists ? $model->getKey() : null));
         }
+        // Isian rupiah diketik dengan pemisah ribuan ("2.500.000"); simpan angkanya saja.
+        foreach ($r::fields() as $f) {
+            if ($f->type === 'money' && is_string($request->input($f->name)) && preg_match('/^\s*(Rp\.?)?\s*[\d.\s]+$/i', $request->input($f->name))) {
+                $request->merge([$f->name => preg_replace('/\D/', '', $request->input($f->name))]);
+            }
+        }
         $data = $request->validate($rules, [], collect($r::fields())->mapWithKeys(fn (Field $f) => [$f->name => $f->label, $f->name.'_file' => $f->label])->all());
 
         $payload = [];
@@ -182,7 +188,7 @@ class ResourceController extends Controller
             }
         }
         foreach ($r::fields() as $f) {
-            if ($f->type === 'number' && $payload[$f->name] === null && $f->default !== null) {
+            if (in_array($f->type, ['number', 'money'], true) && $payload[$f->name] === null && $f->default !== null) {
                 $payload[$f->name] = $f->default;
             }
         }

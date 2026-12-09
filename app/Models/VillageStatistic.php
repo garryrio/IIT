@@ -27,11 +27,14 @@ class VillageStatistic extends Model
         return $q->where('is_published', true);
     }
 
+    /** Format angka Indonesia tanpa nol desimal yang tidak perlu: 6842 → "6.842", 196.4 → "196,4", 21.55 → "21,55". */
     public static function format(float $v): string
     {
-        $decimals = floor($v) == $v ? 0 : 2;
+        if (floor($v) == $v) {
+            return number_format($v, 0, ',', '.');
+        }
 
-        return number_format($v, $decimals, ',', '.');
+        return rtrim(rtrim(number_format($v, 2, ',', '.'), '0'), ',');
     }
 
     public function formattedValue(): string

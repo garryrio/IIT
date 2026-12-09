@@ -2,7 +2,7 @@
     <a href="{{ route('admin.submissions.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:underline"><x-lucide-arrow-left class="size-4" aria-hidden="true" /> Semua kontribusi</a>
     <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <article class="rounded-2xl border border-stone-200 bg-white p-6 lg:col-span-2">
-            <div class="flex flex-wrap items-center gap-2">@include('admin.partials.status', ['status' => $submission->status])<span class="badge bg-forest-50 text-forest-800">{{ $submission->categoryLabel() }}</span></div>
+            <div class="flex flex-wrap items-center gap-2">@include('admin.partials.status', ['status' => $submission->status])<span class="badge bg-forest-50 text-forest-800">{{ $submission->categoryLabel() }}</span><span class="badge bg-stone-100 font-mono tracking-wide text-stone-700" title="Kode pelacakan milik pengirim">{{ $submission->tracking_code }}</span></div>
             <h2 class="mt-3 text-2xl font-bold">{{ $submission->title }}</h2>
             <p class="mt-1 text-sm text-stone-500">Dikirim {{ $submission->created_at->translatedFormat('l, d F Y H:i') }}</p>
             @if ($submission->image_url)<img src="{{ $submission->image_url }}" alt="Foto kontribusi: {{ $submission->title }}" class="mt-5 max-h-96 rounded-xl object-cover">@endif
@@ -27,8 +27,13 @@
                         <label class="flex min-h-10 items-center gap-2"><input type="radio" name="status" value="{{ $k }}" @checked($submission->status === $k) class="size-4 accent-forest-800"> {{ $l }}</label>
                     @endforeach
                 </fieldset>
-                <label for="admin_notes" class="label mt-3">Catatan admin</label>
-                <textarea id="admin_notes" name="admin_notes" rows="3" class="input">{{ old('admin_notes', $submission->admin_notes) }}</textarea>
+                <label for="public_reply" class="label mt-3">Balasan untuk pengirim</label>
+                <textarea id="public_reply" name="public_reply" rows="3" class="input" aria-describedby="public_reply-help" placeholder="mis. Terima kasih, laporan sudah diteruskan ke Kasi Pembangunan.">{{ old('public_reply', $submission->public_reply) }}</textarea>
+                <p id="public_reply-help" class="field-help">Terlihat oleh pengirim saat mengecek kode {{ $submission->tracking_code }}.</p>
+                @error('public_reply')<p class="field-error">{{ $message }}</p>@enderror
+                <label for="admin_notes" class="label mt-3">Catatan internal</label>
+                <textarea id="admin_notes" name="admin_notes" rows="2" class="input" aria-describedby="admin_notes-help">{{ old('admin_notes', $submission->admin_notes) }}</textarea>
+                <p id="admin_notes-help" class="field-help">Hanya untuk admin, tidak pernah ditampilkan ke warga.</p>
                 <button class="btn btn-primary btn-sm mt-3 w-full">Simpan keputusan</button>
                 @if ($submission->reviewed_at)<p class="mt-2 text-xs text-stone-500">Diperiksa {{ $submission->reviewed_at->translatedFormat('d M Y H:i') }}</p>@endif
             </form>

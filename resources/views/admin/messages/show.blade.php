@@ -3,7 +3,7 @@
     <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <article class="rounded-2xl border border-stone-200 bg-white p-6 lg:col-span-2">
             <h2 class="text-xl font-bold">{{ $message->subject }}</h2>
-            <p class="mt-1 text-sm text-stone-500">{{ $message->created_at->translatedFormat('l, d F Y H:i') }}</p>
+            <p class="mt-1 text-sm text-stone-500">{{ $message->created_at->translatedFormat('l, d F Y H:i') }} · <span class="font-mono tracking-wide" title="Kode pelacakan milik pengirim">{{ $message->tracking_code }}</span></p>
             <div class="mt-5 whitespace-pre-line">{{ $message->message }}</div>
         </article>
         <aside class="space-y-4">
@@ -16,9 +16,13 @@
                 @endif
             </div>
             <form method="POST" action="{{ route('admin.messages.update', $message) }}" class="rounded-2xl border border-stone-200 bg-white p-5">@csrf @method('PATCH')
-                <label for="status" class="label">Ubah status</label>
+                <label for="reply" class="label">Balasan untuk pengirim</label>
+                <textarea id="reply" name="reply" rows="4" class="input" aria-describedby="reply-help" placeholder="Tulis jawaban atau tindak lanjut untuk warga.">{{ old('reply', $message->reply) }}</textarea>
+                <p id="reply-help" class="field-help">Terlihat oleh pengirim saat mengecek kode {{ $message->tracking_code }}.@if ($message->replied_at) Terakhir dibalas {{ $message->replied_at->translatedFormat('d M Y H:i') }}.@endif</p>
+                @if ($errors->has('reply'))<p class="field-error">{{ $errors->first('reply') }}</p>@endif
+                <label for="status" class="label mt-3">Status</label>
                 <select id="status" name="status" class="input">@foreach (\App\Models\ContactMessage::STATUSES as $k => $l)<option value="{{ $k }}" @selected($message->status === $k)>{{ $l }}</option>@endforeach</select>
-                <button class="btn btn-outline btn-sm mt-3 w-full">Simpan status</button>
+                <button class="btn btn-primary btn-sm mt-3 w-full">Simpan balasan &amp; status</button>
             </form>
             <form method="POST" action="{{ route('admin.messages.destroy', $message) }}" data-confirm="Hapus pesan ini secara permanen?">@csrf @method('DELETE')
                 <button class="btn btn-ghost btn-sm w-full text-red-700"><x-lucide-trash-2 class="size-4" aria-hidden="true" /> Hapus pesan</button>

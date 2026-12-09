@@ -7,7 +7,7 @@
         'rejected' => ['Ditolak', 'bg-red-100 text-red-800'],
         'unread' => ['Belum dibaca', 'bg-sun-200 text-ink'],
         'read' => ['Dibaca', 'bg-stone-200 text-stone-700'],
-        'archived' => ['Arsip', 'bg-stone-100 text-stone-500'],
+        'archived' => ['Selesai', 'bg-stone-100 text-stone-600'],
     ];
     [$label, $cls] = $map[$status] ?? [$status, 'bg-stone-100'];
 @endphp

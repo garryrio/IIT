@@ -27,7 +27,27 @@ class Potential extends Model
         'jasa' => '#5b6b2f',
     ];
 
+    /** Ikon Lucide per sektor (halaman Potensi Desa). */
+    public const ICONS = [
+        'pertanian' => 'wheat',
+        'umkm' => 'shopping-basket',
+        'kuliner' => 'utensils',
+        'kerajinan' => 'scissors',
+        'wisata' => 'trees',
+        'jasa' => 'handshake',
+    ];
+
     protected $guarded = ['id'];
+
+    public function color(): string
+    {
+        return self::COLORS[$this->category] ?? '#2f6b3a';
+    }
+
+    public function whatsappLink(): ?string
+    {
+        return SiteSetting::waLink($this->whatsapp, 'Halo, saya tertarik dengan '.$this->name.' (dari website Desa Marga Mulya).');
+    }
 
     protected function casts(): array
     {

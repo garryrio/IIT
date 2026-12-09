@@ -38,9 +38,9 @@
 
         @if ($profile->history)
             <section id="sejarah" class="section bg-paper" aria-labelledby="sejarah-judul">
-                <div class="container-page grid grid-cols-1 gap-8 lg:grid-cols-12">
-                    <h2 id="sejarah-judul" class="section-title lg:col-span-4">Sejarah desa</h2>
-                    <div class="prose-village text-lg lg:col-span-8" data-reveal>{!! \App\Support\Html::clean($profile->history) !!}</div>
+                <div class="container-page grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+                    <h2 id="sejarah-judul" class="section-title lg:col-span-4 lg:leading-none">Sejarah desa</h2>
+                    <div class="prose-village max-w-[68ch] text-lg lg:col-span-8 lg:pt-1" data-reveal>{!! \App\Support\Html::clean($profile->history) !!}</div>
                 </div>
             </section>
         @endif
@@ -87,11 +87,25 @@
                 <p class="section-lead">Struktur organisasi dan aparat yang melayani warga.</p>
 
                 @if ($allOfficials->isNotEmpty())
-                    <div class="mt-6 flex flex-wrap gap-2 text-sm">
-                        <span class="badge bg-forest-100 px-3 py-1 text-forest-900">{{ $allOfficials->count() }} aparat</span>
-                        @foreach ($byGender as $g => $c)<span class="badge bg-paper px-3 py-1 ring-1 ring-line">{{ $g ?: 'Lainnya' }}: {{ $c }}</span>@endforeach
-                        @foreach ($byEducation as $e => $c)<span class="badge bg-paper px-3 py-1 ring-1 ring-line">{{ $e ?: '—' }}: {{ $c }}</span>@endforeach
-                    </div>
+                    {{-- Ringkasan informasi (bukan filter), jadi ditulis sebagai teks, bukan pil yang tampak bisa diklik --}}
+                    <dl class="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-3 text-ink-soft">
+                        <div class="flex items-baseline gap-2">
+                            <dt class="sr-only">Jumlah aparat</dt>
+                            <dd><span class="font-display text-3xl font-semibold text-forest-900 tabular-nums">{{ $allOfficials->count() }}</span> aparat desa</dd>
+                        </div>
+                        @if ($byGender->isNotEmpty())
+                            <div class="flex items-baseline gap-2">
+                                <dt>Jenis kelamin:</dt>
+                                <dd class="font-semibold text-ink tabular-nums">{{ $byGender->map(fn ($c, $g) => ($g ?: 'Lainnya').' '.$c)->implode(' · ') }}</dd>
+                            </div>
+                        @endif
+                        @if ($byEducation->isNotEmpty())
+                            <div class="flex items-baseline gap-2">
+                                <dt>Pendidikan:</dt>
+                                <dd class="font-semibold text-ink tabular-nums">{{ $byEducation->map(fn ($c, $e) => ($e ?: 'Lainnya').' '.$c)->implode(' · ') }}</dd>
+                            </div>
+                        @endif
+                    </dl>
                 @endif
 
                 @forelse ($officials as $unit => $people)
@@ -134,14 +148,18 @@
                     <x-empty-state class="mt-6" icon="building-2" title="Data fasilitas belum tersedia" />
                 @else
                     <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-5">
-                        <ul class="grid content-start gap-3 lg:col-span-2">
+                        {{-- Satu kotak setinggi peta; daftar di dalamnya bisa digulir --}}
+                        <div class="relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper lg:col-span-2 lg:h-[460px]">
+                        <p class="border-b border-line px-4 py-3 text-sm font-semibold text-ink-soft tabular-nums">{{ $facilities->count() }} fasilitas · gulir untuk melihat semua</p>
+                        <ul class="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto overscroll-contain p-3 max-lg:max-h-[420px]" tabindex="0" aria-label="Daftar fasilitas umum">
                             @foreach ($facilities as $f)
-                                <li class="flex gap-3 rounded-2xl border border-line bg-cream p-4">
+                                <li class="flex gap-3 rounded-xl bg-cream p-3.5">
                                     <span class="mt-1 size-3 shrink-0 rounded-full" style="background: {{ \App\Models\Facility::COLORS[$f->type] ?? '#1f4d2b' }}"></span>
                                     <div><p class="font-bold">{{ $f->name }}</p><p class="text-sm font-semibold text-forest-700">{{ $f->typeLabel() }}</p>@if ($f->description)<p class="mt-1 text-sm text-ink-soft">{{ $f->description }}</p>@endif</div>
                                 </li>
                             @endforeach
                         </ul>
+                        </div>
                         <x-village-map class="lg:col-span-3" :markers="$markers" :layers="['fasilitas' => 'Fasilitas']" height="h-[460px]" label="Peta fasilitas umum desa" :list="false" />
                     </div>
                 @endif

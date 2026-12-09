@@ -13,6 +13,8 @@
             </a>
         @endforeach
 
+        {{-- Filter & tampilan berganti tanpa muat ulang (resources/js/soft-nav.js) --}}
+        <div id="informasi-konten" data-soft-region>
         <nav aria-label="Jenis informasi" class="mt-6 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             @foreach ($tabs as $key => $label)
                 <a href="{{ route('information.index', array_filter(['jenis' => $key ?: null, 'tampilan' => $view === 'kalender' ? 'kalender' : null]) + $base) }}" class="chip whitespace-nowrap" @if (($type ?? '') === $key) aria-current="page" @endif>{{ $label }}</a>
@@ -79,5 +81,6 @@
                 </aside>
             </div>
         @endif
+        </div>
     </div>
 </x-layouts.public>

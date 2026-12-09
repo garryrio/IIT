@@ -23,11 +23,12 @@ export default (endpoint) => ({
                 this.show();
             }
         });
-        window.addEventListener('open-search', (e) => this.show(e.detail));
+        // $dispatch('open-search') tanpa argumen mengirim detail {} — hanya teks yang dipakai sebagai kata kunci.
+        window.addEventListener('open-search', (e) => this.show(typeof e.detail === 'string' ? e.detail : ''));
     },
     show(q = '') {
         this.open = true;
-        if (q) {
+        if (typeof q === 'string' && q.trim()) {
             this.q = q;
             this.search();
         }

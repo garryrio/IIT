@@ -46,6 +46,9 @@ class Html
 
     public static function excerpt(?string $html, int $limit = 160): string
     {
-        return Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $html)))), $limit);
+        // Beri spasi setelah blok/baris baru agar "...tangan.</p><p>Selain" tidak menjadi "tangan.Selain".
+        $spaced = preg_replace('#<(/p|/li|/h[1-6]|/div|/blockquote|br\s*/?)>#i', '$0 ', (string) $html);
+
+        return Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($spaced)))), $limit);
     }
 }

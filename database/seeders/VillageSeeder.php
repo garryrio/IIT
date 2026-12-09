@@ -231,26 +231,100 @@ class VillageSeeder extends Seeder
 
     private function potentials(): void
     {
-        $rows = [
-            ['Kelompok Tani Marga Makmur', 'pertanian', 'Hamparan sawah padi yang dikelola kelompok tani dengan pola tanam dua kali setahun.', 'sawah-padi', true, [-0.0055, 0.0010], 'Kelompok Tani Marga Makmur', 'Senin–Sabtu, 07.00–16.00', 'Gabah & beras: menyesuaikan musim'],
-            ['Dapur Mulya — Keripik & Rengginang', 'umkm', 'Usaha rumahan olahan keripik singkong, keripik pisang, dan rengginang dengan kemasan siap jual.', 'umkm-olahan', true, [-0.0014, 0.0022], 'Kelompok Wanita Tani RW 01', 'Setiap hari, 08.00–17.00', 'Rp10.000 – Rp35.000'],
-            ['Anyaman Bambu Warga', 'kerajinan', 'Kerajinan tangan berupa keranjang, tampah, dan wadah serbaguna dari bambu buatan pengrajin lokal.', 'kerajinan-bambu', true, [-0.0028, -0.0030], 'Paguyuban Pengrajin RW 03', 'Senin–Sabtu, 09.00–16.00', 'Rp15.000 – Rp120.000'],
-            ['Taman Desa & Jalur Sehat', 'wisata', 'Ruang terbuka hijau untuk bersantai, berolahraga ringan, dan kegiatan keluarga di akhir pekan.', 'taman-desa', true, [-0.0036, -0.0047], 'Pemerintah Desa', 'Setiap hari, 06.00–18.00', 'Gratis'],
-            ['Kebun Sayur Pemuda', 'pertanian', 'Kebun sayur yang dikelola karang taruna untuk sayuran segar seperti kangkung, bayam, dan cabai.', 'kebun-sayur', false, [-0.0010, 0.0052], 'Karang Taruna Desa', 'Panen: Selasa & Jumat', 'Rp5.000 – Rp20.000 per ikat'],
-            ['Sentra Kuliner Sore', 'kuliner', 'Deretan lapak kuliner warga yang buka sore hari dengan menu jajanan pasar dan makanan rumahan.', 'kuliner-desa', false, [-0.0008, 0.0051], 'Paguyuban Pedagang Desa', 'Setiap hari, 15.00–21.00', 'Rp3.000 – Rp25.000'],
-            ['Pelatihan Menjahit & Konveksi Rumahan', 'jasa', 'Lembaga keterampilan menjahit yang melatih warga dan menerima pesanan konveksi skala kecil.', 'pelatihan', false, [-0.0016, 0.0004], 'Lembaga Kursus Menjahit Desa', 'Senin–Jumat, 09.00–15.00', 'Sesuai paket pelatihan'],
-            ['Bank Sampah Mulya Lestari', 'jasa', 'Layanan tabungan sampah terpilah yang mengubah sampah plastik dan kertas menjadi nilai ekonomi.', 'bank-sampah', false, [0.0021, 0.0063], 'Pengelola Bank Sampah', 'Sabtu, 08.00–12.00', 'Sesuai harga jenis sampah'],
-            ['Pasar Tani Mingguan', 'umkm', 'Pasar mingguan tempat petani dan pelaku UMKM menjual hasil panen dan produk olahan langsung ke pembeli.', 'pasar-desa', false, [0.0008, 0.0016], 'BUMDes (contoh)', 'Minggu, 06.00–10.00', 'Bervariasi'],
-        ];
-        foreach ($rows as [$name, $cat, $sum, $img, $feat, $d, $owner, $hours, $price]) {
+        foreach (self::potentialRows() as $row) {
             Potential::create([
-                'name' => $name, 'slug' => Str::slug($name), 'category' => $cat, 'summary' => $sum,
-                'description' => '<p>'.e($sum).'</p><p>Deskripsi ini merupakan <strong>data contoh</strong>. Pengelola dapat memperbarui informasi produk, foto, harga, dan kontak melalui CMS desa agar promosi selalu akurat.</p><ul><li>Lokasi berada di wilayah Desa Marga Mulya</li><li>Kunjungan atau pemesanan dapat dikoordinasikan melalui kontak pengelola</li></ul>',
-                'image_url' => $this->img($img), 'owner_or_manager' => $owner, 'address' => 'Desa Marga Mulya',
-                'whatsapp' => '0800-0000-0000', 'operating_hours' => $hours, 'price_range' => $price, 'social_links' => [],
-                'is_featured' => $feat, 'status' => 'published',
-            ] + $this->at($d[0], $d[1]));
+                'name' => $row['name'], 'slug' => Str::slug($row['name']), 'category' => $row['category'], 'summary' => $row['summary'],
+                'description' => $row['description'], 'image_url' => $this->img($row['image']), 'owner_or_manager' => $row['owner'],
+                'address' => $row['address'], 'whatsapp' => '0800-0000-0000', 'operating_hours' => $row['hours'],
+                'price_range' => $row['price'], 'social_links' => [], 'is_featured' => $row['featured'], 'status' => 'published',
+            ] + $this->at($row['at'][0], $row['at'][1]));
         }
+    }
+
+    /**
+     * Katalog potensi contoh: alamat spesifik (RT/RW + patokan) dan deskripsi unik per usaha.
+     * Dipakai juga oleh perintah `desa:rapikan-potensi` untuk memperbarui data yang masih berisi teks templat.
+     *
+     * @return list<array{name: string, category: string, summary: string, description: string, image: string, featured: bool, at: array{0: float, 1: float}, owner: string, hours: string, price: string, address: string}>
+     */
+    public static function potentialRows(): array
+    {
+        $html = fn (array $paragraphs, array $items) => '<p>'.implode('</p><p>', $paragraphs).'</p><ul><li>'.implode('</li><li>', $items).'</li></ul>';
+
+        return [
+            ['name' => 'Kelompok Tani Marga Makmur', 'category' => 'pertanian', 'image' => 'sawah-padi', 'featured' => true, 'at' => [-0.0055, 0.0010],
+                'summary' => 'Hamparan sawah padi yang dikelola kelompok tani dengan pola tanam dua kali setahun.',
+                'owner' => 'Kelompok Tani Marga Makmur', 'hours' => 'Senin–Sabtu, 07.00–16.00', 'price' => 'Beras Rp13.000–Rp15.000/kg',
+                'address' => 'Saung tani Blok Sawah Wetan, RT 03/RW 04 (ujung jalan usaha tani)',
+                'description' => $html([
+                    'Kelompok Tani Marga Makmur mengelola sawah beririgasi di sisi utara desa. Anggotanya menanam padi dua kali setahun dan bergiliran mengatur jadwal air bersama petugas irigasi.',
+                    'Hasil panen dijual sebagai gabah kering maupun beras giling. Pembeli dapat memesan beras dalam karung 5, 10, atau 25 kg, atau datang saat musim panen untuk melihat proses perontokan.',
+                ], ['Beras putih giling dan beras merah', 'Gabah kering giling untuk penggilingan', 'Kunjungan edukasi sawah untuk sekolah, dengan janji terlebih dahulu'])],
+            ['name' => 'Dapur Mulya — Keripik & Rengginang', 'category' => 'umkm', 'image' => 'umkm-olahan', 'featured' => true, 'at' => [-0.0014, 0.0022],
+                'summary' => 'Usaha rumahan olahan keripik singkong, keripik pisang, dan rengginang dengan kemasan siap jual.',
+                'owner' => 'Kelompok Wanita Tani RW 01', 'hours' => 'Setiap hari, 08.00–17.00', 'price' => 'Rp10.000–Rp35.000 per kemasan',
+                'address' => 'Rumah produksi RT 01/RW 01 (seberang Balai Desa)',
+                'description' => $html([
+                    'Dapur Mulya adalah usaha rumahan anggota Kelompok Wanita Tani RW 01. Singkong, pisang, dan beras ketan dibeli dari petani desa, lalu diolah menjadi camilan tanpa bahan pengawet.',
+                    'Produk dikemas dalam kemasan berlabel dan siap dijual kembali. Pesanan untuk hajatan, oleh-oleh, atau titip jual di warung dilayani lewat WhatsApp paling lambat satu hari sebelumnya.',
+                ], ['Keripik singkong balado dan original', 'Keripik pisang manis', 'Rengginang mentah dan siap makan'])],
+            ['name' => 'Anyaman Bambu Warga', 'category' => 'kerajinan', 'image' => 'kerajinan-bambu', 'featured' => true, 'at' => [-0.0028, -0.0030],
+                'summary' => 'Kerajinan tangan berupa keranjang, tampah, dan wadah serbaguna dari bambu buatan pengrajin lokal.',
+                'owner' => 'Paguyuban Pengrajin RW 03', 'hours' => 'Senin–Sabtu, 09.00–16.00', 'price' => 'Rp15.000–Rp120.000 per buah',
+                'address' => 'Bengkel anyaman RT 02/RW 03 (samping Pos Kamling RW 03)',
+                'description' => $html([
+                    'Para pengrajin di RW 03 mewarisi keterampilan menganyam bambu secara turun-temurun. Bambu tali dipilih dari kebun warga, dijemur, lalu dibelah tipis sebelum dianyam dengan tangan.',
+                    'Selain produk sehari-hari, paguyuban menerima pesanan ukuran khusus untuk kemasan hantaran, dekorasi kafe, dan suvenir acara. Pesanan dalam jumlah besar biasanya selesai dalam satu sampai dua minggu.',
+                ], ['Tampah, bakul, dan keranjang serbaguna', 'Kap lampu dan wadah dekorasi', 'Suvenir acara sesuai ukuran pesanan'])],
+            ['name' => 'Taman Desa & Jalur Sehat', 'category' => 'wisata', 'image' => 'taman-desa', 'featured' => true, 'at' => [-0.0036, -0.0047],
+                'summary' => 'Ruang terbuka hijau untuk bersantai, berolahraga ringan, dan kegiatan keluarga di akhir pekan.',
+                'owner' => 'Pemerintah Desa', 'hours' => 'Setiap hari, 06.00–18.00', 'price' => 'Gratis',
+                'address' => 'Sisi barat Lapangan Desa, RT 04/RW 02',
+                'description' => $html([
+                    'Taman desa menyediakan ruang hijau yang teduh dengan jalur jalan kaki mengelilingi lapangan. Pagi hari ramai warga yang berolahraga, sedangkan sore hari menjadi tempat bermain anak.',
+                    'Taman dapat dipakai untuk senam bersama, kegiatan sekolah, atau acara warga. Pemakaian untuk acara cukup dikoordinasikan dengan kantor desa agar jadwal tidak bentrok.',
+                ], ['Jalur jalan kaki dan bangku taman', 'Area bermain anak', 'Toilet umum dan tempat cuci tangan'])],
+            ['name' => 'Kebun Sayur Pemuda', 'category' => 'pertanian', 'image' => 'kebun-sayur', 'featured' => false, 'at' => [-0.0010, 0.0052],
+                'summary' => 'Kebun sayur yang dikelola karang taruna untuk sayuran segar seperti kangkung, bayam, dan cabai.',
+                'owner' => 'Karang Taruna Desa', 'hours' => 'Panen: Selasa & Jumat', 'price' => 'Rp5.000–Rp20.000 per ikat',
+                'address' => 'Lahan kebun pemuda RT 05/RW 05 (belakang Balai RW 05)',
+                'description' => $html([
+                    'Karang Taruna mengubah lahan tidur menjadi kebun sayur produktif dengan sistem bedengan dan pupuk kompos dari bank sampah desa. Sayuran dipanen dua kali seminggu.',
+                    'Sayuran segar bisa dibeli langsung di kebun saat panen atau dipesan untuk diantar di sekitar desa. Kebun juga terbuka bagi pelajar yang ingin belajar bertanam.',
+                ], ['Kangkung, bayam, dan sawi', 'Cabai rawit dan tomat', 'Bibit sayur dalam polybag'])],
+            ['name' => 'Sentra Kuliner Sore', 'category' => 'kuliner', 'image' => 'kuliner-desa', 'featured' => false, 'at' => [-0.0008, 0.0051],
+                'summary' => 'Deretan lapak kuliner warga yang buka sore hari dengan menu jajanan pasar dan makanan rumahan.',
+                'owner' => 'Paguyuban Pedagang Desa', 'hours' => 'Setiap hari, 15.00–21.00', 'price' => 'Rp3.000–Rp25.000',
+                'address' => 'Deretan lapak RT 05/RW 05 (pertigaan dekat kebun pemuda)',
+                'description' => $html([
+                    'Setiap sore, belasan lapak warga berjajar menawarkan jajanan pasar dan makanan rumahan. Sentra ini menjadi tempat berkumpul warga sepulang bekerja dan tujuan jajan pengendara yang melintas.',
+                    'Lapak dikelola Paguyuban Pedagang Desa yang mengatur jadwal kebersihan dan tempat sampah terpilah. Pedagang baru dapat mendaftar melalui paguyuban.',
+                ], ['Kue basah, gorengan, dan es buah', 'Nasi uduk, pecel, dan sate', 'Minuman hangat seperti wedang jahe'])],
+            ['name' => 'Pelatihan Menjahit & Konveksi Rumahan', 'category' => 'jasa', 'image' => 'pelatihan', 'featured' => false, 'at' => [-0.0016, 0.0004],
+                'summary' => 'Lembaga keterampilan menjahit yang melatih warga dan menerima pesanan konveksi skala kecil.',
+                'owner' => 'Lembaga Kursus Menjahit Desa', 'hours' => 'Senin–Jumat, 09.00–15.00', 'price' => 'Kursus Rp150.000/bulan; seragam mulai Rp85.000',
+                'address' => 'Ruang pelatihan Balai Desa, RT 01/RW 01',
+                'description' => $html([
+                    'Lembaga kursus ini melatih warga, terutama ibu rumah tangga dan remaja, agar mampu menjahit pakaian sendiri hingga membuka usaha. Kelas dasar berlangsung tiga bulan dengan mesin jahit yang sudah disediakan.',
+                    'Lulusan pelatihan tergabung dalam konveksi rumahan yang menerima pesanan seragam sekolah, kaus kegiatan, dan perbaikan pakaian dalam jumlah kecil hingga menengah.',
+                ], ['Kelas menjahit dasar dan lanjutan', 'Pesanan seragam dan kaus kegiatan', 'Permak dan perbaikan pakaian'])],
+            ['name' => 'Bank Sampah Mulya Lestari', 'category' => 'jasa', 'image' => 'bank-sampah', 'featured' => false, 'at' => [0.0021, 0.0063],
+                'summary' => 'Layanan tabungan sampah terpilah yang mengubah sampah plastik dan kertas menjadi nilai ekonomi.',
+                'owner' => 'Pengelola Bank Sampah', 'hours' => 'Sabtu, 08.00–12.00', 'price' => 'Plastik Rp2.000/kg; kardus Rp1.500/kg',
+                'address' => 'Gudang bank sampah RT 06/RW 02 (dekat Pos Kamling RW 02)',
+                'description' => $html([
+                    'Bank sampah menerima sampah anorganik yang sudah dipilah dari rumah. Setiap setoran ditimbang, dicatat di buku tabungan nasabah, dan nilainya dapat dicairkan atau terus ditabung.',
+                    'Sampah organik diolah menjadi kompos yang dipakai Kebun Sayur Pemuda. Pengelola juga melayani sosialisasi pemilahan sampah untuk sekolah dan kelompok warga.',
+                ], ['Botol plastik, gelas plastik, dan kardus', 'Kaleng dan logam ringan', 'Kompos siap pakai'])],
+            ['name' => 'Pasar Tani Mingguan', 'category' => 'umkm', 'image' => 'pasar-desa', 'featured' => false, 'at' => [0.0008, 0.0016],
+                'summary' => 'Pasar mingguan tempat petani dan pelaku UMKM menjual hasil panen dan produk olahan langsung ke pembeli.',
+                'owner' => 'BUMDes Marga Mulya', 'hours' => 'Minggu, 06.00–10.00', 'price' => 'Mulai Rp2.000',
+                'address' => 'Halaman Kantor Desa Marga Mulya, RT 01/RW 01',
+                'description' => $html([
+                    'Setiap Minggu pagi, halaman kantor desa berubah menjadi pasar tempat petani dan pelaku UMKM menjual langsung kepada pembeli. Rantai jual yang pendek membuat harga lebih bersahabat dan petani mendapat hasil lebih baik.',
+                    'Pasar dikelola BUMDes. Warga yang ingin membuka lapak dapat mendaftar ke kantor desa paling lambat hari Jumat.',
+                ], ['Beras, sayur, dan buah hasil kebun desa', 'Olahan pangan dan camilan UMKM', 'Kerajinan bambu dan tanaman hias'])],
+        ];
     }
 
     private function post(array $a): void
@@ -374,7 +448,9 @@ class VillageSeeder extends Seeder
         ContactMessage::create(['name' => 'Warga RW 02', 'contact' => 'warga@example.com', 'subject' => 'Jadwal posyandu bulan depan',
             'message' => 'Mohon informasi apakah jadwal posyandu bulan depan tetap di hari yang sama. Terima kasih.', 'status' => 'unread']);
         ContactMessage::create(['name' => 'Pengunjung', 'contact' => '0800-0000-0001', 'subject' => 'Pemesanan anyaman bambu',
-            'message' => 'Saya ingin memesan keranjang anyaman bambu dalam jumlah banyak. Bagaimana cara menghubungi pengrajin?', 'status' => 'read']);
+            'message' => 'Saya ingin memesan keranjang anyaman bambu dalam jumlah banyak. Bagaimana cara menghubungi pengrajin?', 'status' => 'read',
+            'reply' => 'Terima kasih. Pesanan dalam jumlah banyak bisa langsung dibicarakan dengan Paguyuban Pengrajin RW 03 lewat tombol WhatsApp di halaman Anyaman Bambu Warga, atau datang ke bengkel anyaman di samping Pos Kamling RW 03.',
+            'created_at' => now()->subDays(4), 'replied_at' => now()->subDays(3)]);
 
         CitizenSubmission::create(['submitter_name' => 'Rudi', 'contact' => '0800-0000-0002', 'category' => 'infrastruktur', 'title' => 'Lampu jalan padam di RT 03/RW 02',
             'description' => 'Dua lampu jalan di dekat pos kamling RT 03 padam sejak minggu lalu sehingga jalan gelap pada malam hari.',
@@ -384,7 +460,9 @@ class VillageSeeder extends Seeder
             'location' => 'Taman Baca Warga', 'status' => 'pending']);
         CitizenSubmission::create(['submitter_name' => 'Ibu Sari', 'contact' => 'sari@example.com', 'category' => 'potensi', 'title' => 'Produk sambal rumahan siap dipasarkan',
             'description' => 'Saya memproduksi sambal rumahan dalam botol dan ingin produk ini dikenal lebih luas melalui katalog potensi desa.',
-            'status' => 'approved', 'admin_notes' => 'Akan diverifikasi untuk dimasukkan ke katalog potensi.', 'reviewed_at' => now()->subDay()]);
+            'status' => 'approved', 'admin_notes' => 'Akan diverifikasi untuk dimasukkan ke katalog potensi.',
+            'public_reply' => 'Terima kasih, Bu Sari. Produk sambal Anda sudah kami catat. Petugas desa akan berkunjung ke tempat produksi sebelum produk dimasukkan ke katalog potensi.',
+            'created_at' => now()->subDays(3), 'reviewed_at' => now()->subDays(2)]);
     }
 
     private function income(): void

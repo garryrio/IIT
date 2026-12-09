@@ -20,7 +20,18 @@ export function initMotion() {
         return;
     }
 
-    document.querySelectorAll('[data-reveal]').forEach((el) => {
+    bindMotion(document);
+    root.classList.add('motion-ready');
+}
+
+/** Pasang animasi untuk isi di dalam root (dipakai juga setelah isi diganti lewat navigasi tanpa muat ulang). */
+export function bindMotion(scope) {
+    if (prefersReducedMotion()) {
+        scope.querySelectorAll('[data-count]').forEach((el) => (el.textContent = format(el)));
+        return;
+    }
+
+    scope.querySelectorAll('[data-reveal]').forEach((el) => {
         const delay = Number(el.dataset.revealDelay || 0);
         const y = el.dataset.reveal === 'fade' ? 0 : 24;
         inView(el, () => {
@@ -28,7 +39,7 @@ export function initMotion() {
         }, { margin: '0px 0px -10% 0px' });
     });
 
-    document.querySelectorAll('[data-stagger]').forEach((group) => {
+    scope.querySelectorAll('[data-stagger]').forEach((group) => {
         const children = Array.from(group.children);
         children.forEach((c) => (c.style.opacity = '0'));
         inView(group, () => {
@@ -36,7 +47,7 @@ export function initMotion() {
         }, { margin: '0px 0px -10% 0px' });
     });
 
-    document.querySelectorAll('[data-count]').forEach((el) => {
+    scope.querySelectorAll('[data-count]').forEach((el) => {
         const target = Number(el.dataset.count);
         const decimals = Number(el.dataset.decimals || 0);
         el.textContent = format(el, 0);
@@ -49,12 +60,10 @@ export function initMotion() {
         });
     });
 
-    document.querySelectorAll('[data-parallax]').forEach((el) => {
+    scope.querySelectorAll('[data-parallax]').forEach((el) => {
         const distance = Number(el.dataset.parallax || 40);
         scroll(animate(el, { y: [0, distance] }, { ease: 'linear' }), { target: el.parentElement, offset: ['start start', 'end start'] });
     });
-
-    root.classList.add('motion-ready');
 }
 
 function format(el, value = Number(el.dataset.count), decimals = Number(el.dataset.decimals || 0)) {

@@ -6,6 +6,31 @@
     <x-page-hero title="Kontak & Kontribusi" eyebrow="Hubungi desa" lead="Sampaikan pertanyaan, aspirasi, atau kirim kabar terbaru dari lingkungan Anda. Setiap kontribusi diperiksa admin sebelum dipublikasikan." :crumbs="['Kontak' => null]" />
 
     <div class="container-page section pt-10">
+        {{-- CEK STATUS: warga mengikuti kiriman sampai selesai --}}
+        <section id="cek-status" class="card mb-10 scroll-mt-28 p-5 sm:p-7" aria-labelledby="cek-status-judul">
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <div class="max-w-2xl">
+                    <h2 id="cek-status-judul" class="flex items-center gap-2.5 font-display text-2xl font-semibold"><x-lucide-search-check class="size-6 text-forest-700" aria-hidden="true" /> Cek status kiriman</h2>
+                    <p class="mt-1 text-ink-soft">Sudah pernah mengirim pesan atau kontribusi? Masukkan kode pelacakan untuk melihat tahap pemeriksaan, keputusan admin, dan balasan petugas.</p>
+                </div>
+                <form method="GET" action="{{ route('contact') }}#cek-status" class="flex w-full gap-2 lg:max-w-md" role="search" aria-label="Cek status kiriman">
+                    <label for="kode" class="sr-only">Kode pelacakan</label>
+                    <input id="kode" name="kode" value="{{ $lookup['input'] ?? '' }}" placeholder="Contoh: KW-7K3QPX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required
+                           class="input font-mono tracking-[0.12em] uppercase placeholder:font-sans placeholder:tracking-normal placeholder:normal-case" @if ($lookup && $lookup['error']) aria-invalid="true" aria-describedby="kode-error" @endif>
+                    <button class="btn btn-primary shrink-0"><x-lucide-search class="size-5" aria-hidden="true" /> Cek</button>
+                </form>
+            </div>
+            @if ($lookup)
+                <div class="mt-6 border-t border-line pt-6" role="status" tabindex="-1" x-data x-init="$el.focus({ preventScroll: true })">
+                    @if ($lookup['error'])
+                        <p id="kode-error" class="flex items-start gap-2 font-semibold text-red-800"><x-lucide-circle-alert class="mt-0.5 size-5 shrink-0" aria-hidden="true" /> {{ $lookup['error'] }}</p>
+                    @else
+                        @include('partials.tracking-status', ['item' => $lookup['item']])
+                    @endif
+                </div>
+            @endif
+        </section>
+
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4" data-stagger>
             @foreach ([
                 ['map-pin', 'Alamat kantor', $site->address, null],
@@ -41,8 +66,9 @@
             {{-- FORMULIR KONTAK --}}
             <section id="form-pesan" class="card scroll-mt-28 p-6 sm:p-8" aria-labelledby="pesan-judul">
                 <h2 id="pesan-judul" class="font-display text-2xl font-semibold">Kirim pesan</h2>
-                <p class="mt-1 text-ink-soft">Pertanyaan, aspirasi, atau pengaduan untuk perangkat desa.</p>
+                <p class="mt-1 text-ink-soft">Pertanyaan, aspirasi, atau pengaduan untuk perangkat desa. Setelah terkirim, Anda mendapat kode untuk melihat balasan petugas.</p>
                 <x-flash key="message_sent" class="mt-5" />
+                @if (session('message_sent') && session('tracking_code'))<x-tracking-code :code="session('tracking_code')" class="mt-3" />@endif
                 @php $isMsg = old('_form') === 'pesan'; @endphp
                 @if ($isMsg && $errors->any())<div class="mt-4 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900" role="alert" tabindex="-1" x-data x-init="$el.focus()"><p class="font-bold">Formulir belum dapat dikirim. Periksa {{ $errors->count() }} isian berikut:</p><ul class="mt-1 list-disc pl-5 text-sm">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
                 <form method="POST" action="{{ route('contact.message') }}" class="mt-6 grid gap-5" x-data="publicForm()" @submit="sending = true" novalidate>
@@ -73,11 +99,12 @@
                 <p class="eyebrow"><x-lucide-hand-heart class="size-4" aria-hidden="true" /> Citizen to Village</p>
                 <h2 id="kontribusi-judul" class="mt-2 font-display text-2xl font-semibold">Kontribusi warga</h2>
                 <ol class="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold text-forest-900" aria-label="Alur kontribusi">
-                    @foreach (['Anda mengirim', 'Admin memeriksa', 'Disetujui / ditolak', 'Diterbitkan'] as $i => $step)
+                    @foreach (['Anda mengirim & dapat kode', 'Admin memeriksa', 'Disetujui / ditolak', 'Diterbitkan'] as $i => $step)
                         <li class="flex items-center gap-2"><span class="flex size-6 items-center justify-center rounded-full bg-forest-800 text-xs text-white">{{ $i + 1 }}</span>{{ $step }}@if (! $loop->last)<x-lucide-chevron-right class="size-4 opacity-50" aria-hidden="true" />@endif</li>
                     @endforeach
                 </ol>
                 <x-flash key="contribution_sent" class="mt-5" />
+                @if (session('contribution_sent') && session('tracking_code'))<x-tracking-code :code="session('tracking_code')" class="mt-3" />@endif
                 @php $isCon = old('_form') === 'kontribusi'; @endphp
                 @if ($isCon && $errors->any())<div class="mt-4 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900" role="alert" tabindex="-1" x-data x-init="$el.focus()"><p class="font-bold">Formulir belum dapat dikirim. Periksa {{ $errors->count() }} isian berikut:</p><ul class="mt-1 list-disc pl-5 text-sm">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
                 <form method="POST" action="{{ route('contact.contribute') }}" enctype="multipart/form-data" class="mt-6 grid gap-5" x-data="publicForm()" @submit="sending = true" novalidate>
@@ -96,7 +123,7 @@
                     <x-form-field :show="$isCon" name="category" label="Kategori kontribusi" :required="true">
                         <select id="f-category" name="category" required class="input" @if ($isCon && $errors->has('category')) aria-invalid="true" aria-describedby="f-category-error" @endif>
                             <option value="">Pilih kategori</option>
-                            @foreach (\App\Models\CitizenSubmission::CATEGORIES as $k => $l)<option value="{{ $k }}" @selected($isCon && old('category') === $k)>{{ $l }}</option>@endforeach
+                            @foreach (\App\Models\CitizenSubmission::CATEGORIES as $k => $l)<option value="{{ $k }}" @selected(($isCon ? old('category') : request('kategori')) === $k)>{{ $l }}</option>@endforeach
                         </select>
                     </x-form-field>
                     <x-form-field :show="$isCon" name="title" label="Judul" :required="true">

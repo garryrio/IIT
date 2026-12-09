@@ -5,7 +5,7 @@
         <p class="mt-3 max-w-md text-ink-soft">Halaman yang Anda cari mungkin sudah dipindahkan, belum diterbitkan, atau alamatnya keliru.</p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
             <a href="{{ route('home') }}" class="btn btn-primary">Kembali ke beranda</a>
-            <button type="button" class="btn btn-outline" @click="$dispatch('open-search')"><x-lucide-search class="size-5" aria-hidden="true" /> Cari informasi</button>
+            <button type="button" class="btn btn-outline" x-data @click="$dispatch('open-search')" aria-haspopup="dialog"><x-lucide-search class="size-5" aria-hidden="true" /> Cari informasi</button>
         </div>
     </section>
 </x-layouts.public>

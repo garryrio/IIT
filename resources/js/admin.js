@@ -4,6 +4,7 @@ import collapse from '@alpinejs/collapse';
 import 'trix';
 import 'trix/dist/trix.css';
 import villageChart from './components/chart';
+import { initPressFeedback } from './press';
 
 Alpine.plugin(focus);
 Alpine.plugin(collapse);
@@ -11,6 +12,25 @@ Alpine.data('villageChart', villageChart);
 
 // Nonaktifkan lampiran file di Trix (gambar dikelola melalui field gambar terpisah)
 document.addEventListener('trix-file-accept', (e) => e.preventDefault());
+
+/**
+ * Isian rupiah: titik pemisah ribuan muncul otomatis saat mengetik ("2500000" menjadi "2.500.000"),
+ * kursor tetap di antara digit yang sama. Server menyimpan angkanya saja.
+ */
+const rupiah = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+Alpine.magic('money', () => (input) => {
+    const caret = input.selectionStart ?? input.value.length;
+    const digitsAfterCaret = input.value.slice(caret).replace(/\D/g, '').length;
+    const digits = input.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15);
+    const formatted = digits ? rupiah.format(Number(digits)) : '';
+    if (formatted === input.value) return;
+    input.value = formatted;
+    let pos = formatted.length;
+    for (let seen = 0; pos > 0 && seen < digitsAfterCaret; pos--) {
+        if (/\d/.test(formatted[pos - 1])) seen++;
+    }
+    input.setSelectionRange(pos, pos);
+});
 
 Alpine.data('adminShell', () => ({
     nav: false,
@@ -177,3 +197,4 @@ Alpine.data('mapPicker', (lat, lng, center) => ({
 
 window.Alpine = Alpine;
 Alpine.start();
+initPressFeedback();

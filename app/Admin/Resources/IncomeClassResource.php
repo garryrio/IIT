@@ -27,8 +27,8 @@ class IncomeClassResource extends Resource
         return [
             Field::make('name', 'Nama kelas')->required(),
             Field::make('color', 'Warna grafik', 'color')->required()->default('#2f6b3a'),
-            Field::make('min_per_capita', 'Batas bawah (Rp/kapita/bulan)', 'number')->required()->rules(['integer', 'min:0']),
-            Field::make('max_per_capita', 'Batas atas (Rp/kapita/bulan)', 'number')->rules(['integer', 'gt:min_per_capita'])->help('Kosongkan untuk kelas tertinggi.'),
+            Field::make('min_per_capita', 'Batas bawah per kapita per bulan', 'money')->required(),
+            Field::make('max_per_capita', 'Batas atas per kapita per bulan', 'money')->rules(['gt:min_per_capita'])->help('Kosongkan untuk kelas tertinggi.'),
             Field::make('aid_priority', 'Prioritas bantuan', 'select')->options([
                 '1' => '1 — Prioritas utama', '2' => '2 — Prioritas kedua', '3' => '3 — Dipertimbangkan', '0' => 'Bukan sasaran bantuan',
             ])->required()->default('0'),

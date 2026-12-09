@@ -32,8 +32,8 @@
 
             <aside class="space-y-5">
                 @if ($post->type === 'event' && $post->event_date)
-                    {{-- Kartu detail + peta lokasi menempel bersama sebagai satu blok agar tidak saling menimpa --}}
-                    <div class="space-y-5 lg:sticky lg:top-24">
+                    {{-- Tidak dibuat sticky: kartu "Butuh bantuan" di bawahnya akan tergulung masuk menimpa peta --}}
+                    <div class="space-y-5">
                     <div class="card p-6">
                         <h2 class="text-lg font-bold">Detail agenda</h2>
                         <dl class="mt-4 space-y-3">

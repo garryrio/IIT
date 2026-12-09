@@ -86,6 +86,15 @@
                                             <button type="button" @click="clear()" class="btn btn-ghost btn-sm justify-self-start">Kosongkan titik</button>
                                         </div>
                                         @break
+                                    @case('money')
+                                        @php $shown = is_numeric($value) ? number_format((float) $value, 0, ',', '.') : $value; @endphp
+                                        <div class="relative">
+                                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 font-semibold text-stone-500" aria-hidden="true">Rp</span>
+                                            <input id="{{ $id }}" name="{{ $f->name }}" type="text" inputmode="numeric" autocomplete="off" value="{{ $shown }}" x-data x-on:input="$money($event.target)"
+                                                   @if ($f->placeholder) placeholder="{{ $f->placeholder }}" @endif class="input !pl-11 tabular-nums"
+                                                   @if ($err) aria-invalid="true" @endif @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif>
+                                        </div>
+                                        @break
                                     @case('keyvalue')
                                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                             @foreach ($f->options as $k => $l)

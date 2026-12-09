@@ -1,22 +1,37 @@
 <x-layouts.public title="Data Desa" description="Village Data Hub Desa Marga Mulya: kependudukan, pekerjaan, pendidikan, penggunaan lahan, dan pemerintahan dalam visualisasi yang mudah dipahami.">
     <x-page-hero title="Village Data Hub" eyebrow="Data desa" lead="Data desa disajikan dalam grafik yang mudah dipahami — lengkap dengan ringkasan teks dan tabel untuk setiap visualisasi." :crumbs="['Data Desa' => null]" />
 
-    <div class="container-page section pt-10">
-        <form method="GET" action="{{ route('data') }}" class="card flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-end" aria-label="Filter data">
-            <div class="lg:w-48">
+    @php
+        // Kategori yang tampil sebelum "Lainnya" dibuka; kategori aktif selalu ikut tampil.
+        $shownFirst = 5;
+        $hiddenCount = $categories->filter(fn ($c, $i) => $i >= $shownFirst && $c !== $category)->count();
+    @endphp
+    {{-- Filter berganti tanpa muat ulang (resources/js/soft-nav.js) --}}
+    <div id="data-konten" data-soft-region class="container-page section pt-10">
+        <form method="GET" action="{{ route('data') }}" class="card flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-start lg:gap-6" aria-label="Filter data">
+            <div class="lg:w-48 lg:shrink-0">
                 <label for="tahun" class="label">Tahun data</label>
-                <select id="tahun" name="tahun" class="input" onchange="this.form.submit()">
+                <select id="tahun" name="tahun" class="input" onchange="this.form.requestSubmit()">
                     <option value="" @selected(! $year)>Data terbaru</option>
                     @foreach ($years as $y)<option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>@endforeach
                 </select>
+                @if ($category)<input type="hidden" name="kategori" value="{{ $category }}">@endif
             </div>
-            <div class="flex-1">
+            <div class="flex-1 lg:border-l lg:border-line lg:pl-6" x-data="{ more: false }">
                 <span class="label" id="kategori-label">Kategori</span>
                 <div class="flex flex-wrap gap-2" role="group" aria-labelledby="kategori-label">
                     <a href="{{ route('data', array_filter(['tahun' => $year])) }}" class="chip" @if (! $category) aria-current="page" @endif>Semua</a>
-                    @foreach ($categories as $c)
-                        <a href="{{ route('data', array_filter(['tahun' => $year, 'kategori' => $c])) }}" class="chip" @if ($category === $c) aria-current="page" @endif>{{ $c }}</a>
+                    @foreach ($categories as $i => $c)
+                        @php $folded = $i >= $shownFirst && $category !== $c; @endphp
+                        <a href="{{ route('data', array_filter(['tahun' => $year, 'kategori' => $c])) }}" class="chip" @if ($category === $c) aria-current="page" @endif
+                           @if ($folded) x-show="more" x-cloak x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" @endif>{{ $c }}</a>
                     @endforeach
+                    @if ($hiddenCount)
+                        <button type="button" class="chip border-dashed text-forest-800" @click="more = ! more" :aria-expanded="more.toString()" aria-expanded="false">
+                            <span x-text="more ? 'Tampilkan lebih sedikit' : 'Lainnya (+{{ $hiddenCount }})'">Lainnya (+{{ $hiddenCount }})</span>
+                            <x-lucide-chevron-down class="size-4 transition-transform duration-200" x-bind:class="more && 'rotate-180'" aria-hidden="true" />
+                        </button>
+                    @endif
                 </div>
             </div>
             <noscript><button class="btn btn-primary">Terapkan</button></noscript>

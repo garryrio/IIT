@@ -52,6 +52,10 @@
     --radius-card: 1.25rem;
     --shadow-soft: 0 1px 2px rgb(31 36 33 / 0.04), 0 8px 24px -12px rgb(31 36 33 / 0.18);
     --shadow-lift: 0 2px 4px rgb(31 36 33 / 0.05), 0 18px 40px -18px rgb(31 36 33 / 0.28);
+    --shadow-press: 0 1px 2px rgb(31 36 33 / 0.10);
+
+    /* Gerak: perlambatan alami untuk kedatangan, sama dengan EASE framer-motion di motion.js */
+    --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -96,6 +100,21 @@
 /* Elemen yang dianimasikan framer-motion hanya disembunyikan bila JS aktif & gerak diizinkan */
 .js-motion [data-reveal] { opacity: 0; }
 
+@keyframes press-ripple {
+    from { opacity: var(--ripple-opacity, 0.2); transform: translate(-50%, -50%) scale(0); }
+    to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes track-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.6); opacity: 0.55; }
+}
+
+/* Gerak dikurangi: tanpa pergeseran/skala; perubahan warna & status tetap terlihat */
+@media (prefers-reduced-motion: reduce) {
+    .btn:active:not(:disabled), .chip:active, .sector:active, .spot-tab:active { transform: none; }
+    .btn > svg, .sector-icon, .spot-thumb img, .spot-media img { transform: none !important; }
+}
+
 @utility container-page {
     margin-inline: auto;
     width: 100%;
@@ -133,25 +152,147 @@
     .section-title { @apply font-display text-3xl font-semibold tracking-tight sm:text-4xl; }
     .section-lead { @apply mt-3 max-w-2xl text-ink-soft; }
 
+    /*
+     | Tombol: hover menambah kedalaman (bayangan) tanpa menggeser tombol dari bawah kursor,
+     | ikon di dalamnya yang bergerak; saat ditekan tombol mengecil sedikit dan muncul riak
+     | dari titik sentuh (lihat resources/js/press.js).
+     */
     .btn {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-semibold transition
+        @apply relative isolate inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-base font-semibold select-none
         disabled:cursor-not-allowed disabled:opacity-60;
+        -webkit-tap-highlight-color: transparent;
+        transition-property: transform, background-color, border-color, color, box-shadow;
+        transition-duration: 180ms;
+        transition-timing-function: var(--ease-fluid);
     }
-    .btn-primary { @apply bg-forest-800 text-white shadow-[var(--shadow-soft)] hover:bg-forest-900; }
-    .btn-accent { @apply bg-sun-400 text-ink hover:bg-sun-300; }
-    .btn-outline { @apply border border-forest-800/25 bg-paper text-forest-900 hover:border-forest-800 hover:bg-forest-50; }
+    .btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 70ms; }
+    .btn-primary { @apply bg-forest-800 text-white shadow-[var(--shadow-soft)] hover:bg-forest-900 hover:shadow-[var(--shadow-lift)] active:shadow-[var(--shadow-press)]; }
+    .btn-accent { @apply bg-sun-400 text-ink hover:bg-sun-300 hover:shadow-[var(--shadow-lift)] active:shadow-[var(--shadow-press)]; }
+    .btn-outline { @apply border border-forest-800/25 bg-paper text-forest-900 hover:border-forest-800 hover:bg-forest-50 hover:shadow-[var(--shadow-soft)]; }
     .btn-ghost { @apply text-forest-800 hover:bg-forest-50; }
-    .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
+    .btn-danger { @apply bg-red-700 text-white hover:bg-red-800 hover:shadow-[var(--shadow-lift)]; }
     .btn-sm { @apply min-h-9 px-3.5 py-1.5 text-sm; }
+
+    .btn > svg { transition: transform 260ms var(--ease-fluid); }
+    @media (hover: hover) {
+        .btn:hover > svg[data-icon='end'] { transform: translateX(3px); }
+        .btn:hover > svg[data-icon='start'] { transform: scale(1.12) rotate(-8deg); }
+    }
 
     .card { @apply rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-soft)]; }
     .card-hover { @apply transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]; }
 
     .chip {
-        @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-paper px-4 py-1.5 text-sm font-semibold text-ink-soft transition
+        @apply relative isolate inline-flex min-h-11 items-center gap-1.5 overflow-hidden rounded-full border border-line bg-paper px-4 py-1.5 text-sm font-semibold text-ink-soft select-none
         hover:border-forest-400 hover:text-forest-800;
+        -webkit-tap-highlight-color: transparent;
+        transition-property: transform, color, background-color, border-color, box-shadow;
+        transition-duration: 180ms;
+        transition-timing-function: var(--ease-fluid);
     }
+    .chip:active { transform: scale(0.96); transition-duration: 70ms; }
     .chip[aria-pressed='true'], .chip[aria-current='page'], .chip.is-active { @apply border-forest-800 bg-forest-800 text-white hover:text-white; }
+
+    /* Riak tekan: lingkaran warna teks yang membesar lalu memudar, di bawah label tombol */
+    .btn::after, .chip::after, .sector::after, .spot-tab::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        left: var(--ripple-x, 50%);
+        top: var(--ripple-y, 50%);
+        width: var(--ripple-size, 0px);
+        aspect-ratio: 1;
+        border-radius: 9999px;
+        background: var(--ripple-color, currentColor);
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0);
+        pointer-events: none;
+    }
+    .is-rippling::after { animation: press-ripple 560ms var(--ease-fluid); }
+    /* Permukaan terang: riak berwarna merek/sektor yang lebih tipis, bukan abu-abu tinta */
+    .btn-outline, .btn-ghost, .spot-tab { --ripple-color: var(--color-forest-700); --ripple-opacity: 0.12; }
+    .chip { --ripple-opacity: 0.14; }
+    .sector { --ripple-color: var(--sector); --ripple-opacity: 0.16; }
+
+    /* Sorotan potensi unggulan (tab) */
+    .spot-tab {
+        @apply relative isolate flex w-64 shrink-0 snap-start items-center gap-3 overflow-hidden rounded-2xl border border-line bg-paper p-2 pr-4 text-left select-none lg:w-auto;
+        -webkit-tap-highlight-color: transparent;
+        transition-property: transform, background-color, border-color, box-shadow;
+        transition-duration: 200ms;
+        transition-timing-function: var(--ease-fluid);
+    }
+    .spot-thumb { @apply block size-14 shrink-0 overflow-hidden rounded-xl bg-forest-50; }
+    .spot-thumb img { @apply size-full object-cover; transition: transform 450ms var(--ease-fluid); }
+    .spot-tab[aria-selected='true'] { border-color: var(--color-forest-800); background: var(--color-forest-50); box-shadow: inset 0 0 0 1px var(--color-forest-800); }
+    .spot-tab[aria-selected='true'] .spot-thumb img { transform: scale(1.1); }
+    .spot-tab:active { transform: scale(0.98); transition-duration: 70ms; }
+    .spot-enter { transition: opacity 380ms var(--ease-fluid), transform 380ms var(--ease-fluid); }
+    .spot-enter-from { opacity: 0; transform: translateY(10px); }
+    .spot-enter-to { opacity: 1; transform: none; }
+    .spot-leave { transition: opacity 150ms ease-in; }
+    .spot-leave-to { opacity: 0; }
+    .spot-media img { transition: transform 1100ms var(--ease-fluid); }
+    .spot-enter-from .spot-media img { transform: scale(1.06); }
+
+    /* Ubin sektor (filter katalog potensi); warna sektor lewat --sector */
+    .sector {
+        @apply relative isolate flex w-52 shrink-0 snap-start flex-col items-start overflow-hidden rounded-2xl border border-line bg-paper p-4 text-left select-none sm:w-auto;
+        -webkit-tap-highlight-color: transparent;
+        transition-property: transform, background-color, border-color, box-shadow;
+        transition-duration: 200ms;
+        transition-timing-function: var(--ease-fluid);
+    }
+    .sector-icon {
+        @apply flex size-11 items-center justify-center rounded-xl text-white;
+        background: var(--sector);
+        transition: transform 320ms var(--ease-fluid);
+    }
+    .sector[aria-pressed='true'] {
+        border-color: var(--sector);
+        background: color-mix(in oklab, var(--sector) 8%, var(--color-paper));
+        box-shadow: inset 0 0 0 1px var(--sector);
+    }
+    .sector:active { transform: scale(0.98); transition-duration: 70ms; }
+
+    @media (hover: hover) {
+        .spot-tab:hover { border-color: var(--color-forest-300); box-shadow: var(--shadow-soft); }
+        .spot-tab:hover .spot-thumb img { transform: scale(1.1); }
+        .sector:hover { border-color: color-mix(in oklab, var(--sector) 45%, var(--color-line)); box-shadow: var(--shadow-soft); }
+        .sector:hover .sector-icon { transform: translateY(-2px) rotate(-6deg); }
+    }
+
+    /* Wilayah yang isinya diganti tanpa muat ulang: redup sebentar selama memuat */
+    [data-soft-region] { transition: opacity 180ms var(--ease-fluid); }
+    [data-soft-region].is-loading { opacity: 0.55; }
+
+    /* Linimasa status kiriman warga */
+    .track { @apply grid content-start gap-5; }
+    .track-step { @apply relative grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3; }
+    .track-step:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: calc(0.875rem - 1px);
+        top: 2rem;
+        bottom: -1.15rem;
+        width: 2px;
+        border-radius: 2px;
+        background: var(--color-line);
+    }
+    .track-step[data-state='done']:not(:last-child)::before { background: var(--color-forest-300); }
+    .track-dot { @apply mt-0.5 flex size-7 items-center justify-center rounded-full border-2 border-line bg-paper text-white; }
+    .track-step[data-state='done'] .track-dot { border-color: var(--color-forest-700); background: var(--color-forest-700); }
+    .track-step[data-state='stopped'] .track-dot { border-color: var(--color-red-700); background: var(--color-red-700); }
+    .track-step[data-state='current'] .track-dot { border-color: var(--color-sun-500); background: var(--color-sun-100); box-shadow: 0 0 0 4px rgb(233 178 58 / 0.22); }
+    .track-step[data-state='current'] .track-dot::after {
+        content: '';
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 9999px;
+        background: var(--color-sun-500);
+        animation: track-pulse 1.8s ease-in-out infinite;
+    }
+    .track-step[data-state='upcoming'] p { color: var(--color-ink-soft); }
 
     .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold; }
 
@@ -168,6 +309,9 @@
 
     .prose-village { @apply max-w-none text-ink; }
     .prose-village p, .prose-village div { @apply my-4; }
+    /* Paragraf pertama/terakhir tanpa margin luar agar sejajar dengan judul di sebelahnya */
+    .prose-village > :first-child { margin-top: 0; }
+    .prose-village > :last-child { margin-bottom: 0; }
     .prose-village h2 { @apply mt-8 mb-3 font-display text-2xl font-semibold; }
     .prose-village h3 { @apply mt-6 mb-2 text-xl font-bold; }
     .prose-village ul { @apply my-4 list-disc space-y-1.5 pl-6; }

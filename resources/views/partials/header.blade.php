@@ -27,7 +27,7 @@
                     @php $active = request()->routeIs($pattern); @endphp
                     <li>
                         <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
-                           class="relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[0.95rem] font-semibold transition {{ $active ? 'bg-forest-800 text-white' : 'text-ink-soft hover:bg-forest-50 hover:text-forest-900' }}">
+                           class="relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[0.95rem] font-semibold transition-[background-color,color,transform] duration-200 ease-[var(--ease-fluid)] active:scale-[0.96] motion-reduce:active:scale-100 {{ $active ? 'bg-forest-800 text-white' : 'text-ink-soft hover:bg-forest-50 hover:text-forest-900' }}">
                             {{ $label }}
                         </a>
                     </li>
@@ -37,20 +37,25 @@
 
         <div class="flex items-center gap-1.5">
             <button type="button" @click="$dispatch('open-search')"
-                    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-sm font-semibold text-ink-soft transition hover:border-forest-400 hover:text-forest-900"
+                    class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-sm font-semibold text-ink-soft transition-[border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-fluid)] hover:border-forest-400 hover:text-forest-900 hover:shadow-[var(--shadow-soft)] active:scale-[0.96] motion-reduce:active:scale-100"
                     aria-label="Cari informasi (Ctrl + K)">
-                <x-lucide-search class="size-[1.15rem]" aria-hidden="true" />
+                <x-lucide-search class="size-[1.15rem] transition-transform duration-300 ease-[var(--ease-fluid)] group-hover:scale-110 group-hover:-rotate-12 motion-reduce:transform-none" aria-hidden="true" />
                 <span class="hidden xl:inline">Cari</span>
                 <kbd class="hidden rounded-md border border-line bg-cream px-1.5 py-0.5 font-sans text-[0.7rem] text-ink-soft xl:inline">Ctrl K</kbd>
             </button>
             <a href="{{ route('contact') }}#kontribusi" class="btn btn-primary btn-sm hidden sm:inline-flex">
                 <x-lucide-hand-heart class="size-4" aria-hidden="true" /> Kontribusi
             </a>
-            <button type="button" class="inline-flex size-11 items-center justify-center rounded-full text-forest-900 hover:bg-forest-50 xl:hidden"
+            <button type="button" class="inline-grid size-11 place-items-center rounded-full text-forest-900 transition-[background-color,transform] duration-200 ease-[var(--ease-fluid)] hover:bg-forest-50 active:scale-[0.92] motion-reduce:active:scale-100 xl:hidden"
                     @click="toggle()" :aria-expanded="open.toString()" aria-controls="menu-seluler" aria-expanded="false">
                 <span class="sr-only" x-text="open ? 'Tutup menu' : 'Buka menu'">Buka menu</span>
-                <x-lucide-menu class="size-6" x-show="!open" aria-hidden="true" />
-                <x-lucide-x class="size-6" x-show="open" x-cloak aria-hidden="true" />
+                {{-- Ikon menu dan tutup saling memudar di posisi yang sama --}}
+                <x-lucide-menu class="size-6 [grid-area:1/1]" x-show="!open" aria-hidden="true"
+                    x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 scale-50 -rotate-45 blur-[2px]" x-transition:enter-end="opacity-100 scale-100 rotate-0 blur-0"
+                    x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-50" />
+                <x-lucide-x class="size-6 [grid-area:1/1]" x-show="open" x-cloak aria-hidden="true"
+                    x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 scale-50 rotate-45 blur-[2px]" x-transition:enter-end="opacity-100 scale-100 rotate-0 blur-0"
+                    x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-50" />
             </button>
         </div>
     </div>

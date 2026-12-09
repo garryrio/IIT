@@ -1,14 +1,17 @@
 import Alpine from 'alpinejs';
 import focus from '@alpinejs/focus';
 import collapse from '@alpinejs/collapse';
-import { initMotion } from './motion';
+import { initMotion, bindMotion } from './motion';
+import { initSoftNav } from './soft-nav';
 import villageMap from './components/map';
 import villageChart from './components/chart';
 import calendar from './components/calendar';
 import searchPalette from './components/search';
 import gallery from './components/gallery';
 import catalog from './components/catalog';
+import tabs from './components/tabs';
 import { publicForm } from './components/forms';
+import { initPressFeedback, markButtonIcons } from './press';
 
 Alpine.plugin(focus);
 Alpine.plugin(collapse);
@@ -19,6 +22,7 @@ Alpine.data('calendar', calendar);
 Alpine.data('searchPalette', searchPalette);
 Alpine.data('gallery', gallery);
 Alpine.data('catalog', catalog);
+Alpine.data('tabs', tabs);
 Alpine.data('publicForm', publicForm);
 
 Alpine.data('siteHeader', () => ({
@@ -43,3 +47,6 @@ Alpine.data('siteHeader', () => ({
 window.Alpine = Alpine;
 Alpine.start();
 initMotion();
+initPressFeedback();
+// Alpine menginisialisasi komponen baru (grafik, kalender) sendiri lewat MutationObserver.
+initSoftNav({ onSwap: (region) => { bindMotion(region); markButtonIcons(region); } });

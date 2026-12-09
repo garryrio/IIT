@@ -134,6 +134,7 @@ class Field
             'email' => ['email', 'max:255'],
             'url' => ['url', 'max:255'],
             'number' => ['numeric'],
+            'money' => ['integer', 'min:0'],
             'date' => ['date'],
             'time' => ['date_format:H:i'],
             'datetime' => ['date'],

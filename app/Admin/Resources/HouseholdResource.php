@@ -38,7 +38,8 @@ class HouseholdResource extends Resource
                 'Karyawan swasta' => 'Karyawan swasta', 'PNS' => 'PNS', 'Guru' => 'Guru', 'TNI/POLRI' => 'TNI/POLRI', 'Buruh harian' => 'Buruh harian',
                 'Tidak bekerja' => 'Tidak bekerja', 'Lainnya' => 'Lainnya',
             ])->section('Kondisi ekonomi'),
-            Field::make('monthly_income', 'Total penghasilan keluarga per bulan (Rp)', 'number')->required()->rules(['integer', 'min:0', 'max:1000000000']),
+            Field::make('monthly_income', 'Total penghasilan keluarga per bulan', 'money')->required()->rules(['max:1000000000'])
+                ->placeholder('mis. 2.500.000')->help('Ketik angkanya saja; titik pemisah ribuan muncul otomatis.'),
             Field::make('house_condition', 'Kondisi rumah', 'select')->options(Household::HOUSE_CONDITIONS),
             Field::make('receives_aid', 'Saat ini sudah menerima bantuan', 'boolean'),
             Field::make('aid_program', 'Program bantuan yang diterima')->placeholder('mis. Bantuan pangan, BLT Dana Desa'),

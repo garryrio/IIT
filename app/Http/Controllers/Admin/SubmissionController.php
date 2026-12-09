@@ -7,6 +7,7 @@ use App\Models\CitizenSubmission;
 use App\Models\InformationPost;
 use App\Support\Html;
 use App\Support\MediaStore;
+use App\Support\Tracking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,7 +23,8 @@ class SubmissionController extends Controller
             ->when(array_key_exists($request->query('category'), CitizenSubmission::CATEGORIES), fn ($q) => $q->where('category', $request->query('category')))
             ->when($request->query('q'), function ($q, $term) {
                 $like = '%'.addcslashes($term, '%_\\').'%';
-                $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like)->orWhere('submitter_name', 'like', $like));
+                $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like)
+                    ->orWhere('submitter_name', 'like', $like)->orWhere('tracking_code', Tracking::normalize($term) ?? $term));
             })
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 ELSE 1 END")->latest()->paginate(15)->withQueryString();
 
@@ -34,13 +36,14 @@ class SubmissionController extends Controller
         return view('admin.submissions.show', compact('submission'));
     }
 
-    /** Moderasi: setujui atau tolak, dengan catatan admin. */
+    /** Moderasi: setujui atau tolak, dengan catatan internal dan balasan yang dilihat pengirim. */
     public function review(Request $request, CitizenSubmission $submission): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(['approved', 'rejected', 'pending'])],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+            'public_reply' => ['nullable', 'string', 'max:2000'],
+        ], [], ['public_reply' => 'Balasan untuk pengirim']);
         $submission->update($data + ['reviewed_at' => $data['status'] === 'pending' ? null : now()]);
 
         return back()->with('success', 'Kontribusi ditandai "'.CitizenSubmission::STATUSES[$data['status']].'".');
