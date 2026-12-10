@@ -26,7 +26,7 @@
             ['Cerita warga', route('admin.resource.index', 'cerita'), 'message-square-quote', request()->is('admin/kelola/cerita*'), null],
         ],
         'Partisipasi' => [
-            ['Kontribusi warga', route('admin.submissions.index'), 'hand-heart', request()->routeIs('admin.submissions.*'), $pending],
+            ['Laporkan Desa', route('admin.submissions.index'), 'hand-heart', request()->routeIs('admin.submissions.*'), $pending],
             ['Pesan kontak', route('admin.messages.index'), 'mail', request()->routeIs('admin.messages.*'), $unread],
         ],
         'Kesejahteraan' => [

@@ -39,6 +39,17 @@
             </ul>
         @endif
 
+        {{-- Atribusi foto ilustrasi (wajib menurut lisensi Creative Commons) --}}
+        <details id="sumber-foto" class="mt-12 scroll-mt-28 rounded-2xl border border-line bg-paper p-5 text-sm" x-data x-init="if (location.hash === '#sumber-foto') $el.open = true">
+            <summary class="cursor-pointer font-semibold">Sumber &amp; lisensi foto ilustrasi</summary>
+            <p class="mt-3 text-ink-soft">Foto bertanda "Ilustrasi" bukan foto Desa Marga Mulya. Foto diambil dari Wikimedia Commons, lalu dipotong dan diberi tanda "Ilustrasi"; hasil olahan memakai lisensi yang sama dengan aslinya. Foto asli desa dapat diunggah admin lewat CMS.</p>
+            <ul class="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+                @foreach (config('photo_credits') as $credit)
+                    <li><a href="{{ $credit['url'] }}" target="_blank" rel="noopener" class="link">{{ \Illuminate\Support\Str::beforeLast($credit['title'], '.') }}</a> oleh {{ $credit['author'] }}, {{ $credit['license'] }}<span class="sr-only"> (tab baru)</span></li>
+                @endforeach
+            </ul>
+        </details>
+
         <dialog x-ref="dialog" @close="onClose()" @keydown.arrow-right.prevent="key(1)" @keydown.arrow-left.prevent="key(-1)" aria-labelledby="lightbox-judul"
                 class="m-auto w-[min(64rem,calc(100vw-1.5rem))] max-w-none overflow-hidden rounded-3xl bg-paper p-0 backdrop:bg-forest-950/80 backdrop:backdrop-blur-sm">
             <template x-if="current">

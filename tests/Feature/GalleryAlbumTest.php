@@ -79,4 +79,20 @@ class GalleryAlbumTest extends TestCase
         $this->assertCount(1, $single->allImages());
         $this->get('/galeri')->assertOk()->assertSee('3 foto'); // contoh album dari seeder
     }
+
+    public function test_ganti_ilustrasi_hanya_mengganti_gambar_contoh(): void
+    {
+        $contoh = GalleryItem::where('title', 'Musyawarah desa')->firstOrFail();
+        $contoh->update(['image_url' => '/images/seed/musyawarah.svg', 'photos' => ['/images/seed/lapangan.svg', '/media/5/milik-admin.jpg']]);
+        $unggahan = GalleryItem::where('title', 'Posyandu Melati')->firstOrFail();
+        $unggahan->update(['image_url' => '/media/9/foto-asli.jpg']);
+
+        $this->artisan('desa:ganti-ilustrasi', ['--force' => true])->assertSuccessful();
+
+        $this->assertSame('/images/foto/musyawarah.webp', $contoh->fresh()->image_url);
+        $this->assertSame(['/images/foto/lapangan.webp', '/media/5/milik-admin.jpg'], $contoh->fresh()->photos);
+        $this->assertSame('/media/9/foto-asli.jpg', $unggahan->fresh()->image_url);
+        $this->assertFileExists(public_path('images/foto/musyawarah.webp'));
+        $this->get('/galeri')->assertOk()->assertSee('Sumber & lisensi foto ilustrasi');
+    }
 }

@@ -52,7 +52,13 @@ class VillageSeeder extends Seeder
 
     private function img(string $name): string
     {
-        return '/images/seed/'.$name.'.svg';
+        return self::photo($name);
+    }
+
+    /** Foto ilustrasi berlisensi bebas (bertanda "Ilustrasi") bila ada; selain itu gambar vektor bawaan. */
+    public static function photo(string $name): string
+    {
+        return array_key_exists($name, config('photo_credits', [])) ? '/images/foto/'.$name.'.webp' : '/images/seed/'.$name.'.svg';
     }
 
     private function at(float $dLat, float $dLng): array

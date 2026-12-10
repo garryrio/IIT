@@ -140,7 +140,7 @@
                 <div class="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-3">
                     <div class="lg:col-span-2">
                         <h2 class="font-display text-3xl font-semibold text-white sm:text-4xl">Punya usaha atau potensi yang belum tercantum?</h2>
-                        <p class="mt-3 max-w-2xl text-lg text-forest-100">Kirim lewat kontribusi warga. Admin desa memeriksa datanya, lalu menambahkannya ke katalog agar mudah ditemukan pembeli dan pengunjung.</p>
+                        <p class="mt-3 max-w-2xl text-lg text-forest-100">Kirim lewat Laporkan Desa (pilih "Artikel potensi &amp; UMKM"). Admin desa memeriksa datanya, lalu menambahkannya ke katalog agar mudah ditemukan pembeli dan pengunjung.</p>
                     </div>
                     <div class="flex flex-wrap gap-3 lg:justify-end">
                         <a href="{{ route('contact', ['kategori' => 'potensi']) }}#kontribusi" class="btn btn-accent">Daftarkan potensi <x-lucide-arrow-right class="size-5" aria-hidden="true" /></a>

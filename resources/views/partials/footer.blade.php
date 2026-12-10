@@ -26,7 +26,7 @@
         <nav aria-label="Tautan footer" class="lg:col-span-3">
             <h2 class="text-sm font-bold tracking-wider text-sun-300 uppercase">Jelajahi</h2>
             <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 lg:grid-cols-1">
-                @foreach ([['profile', 'Profil Desa'], ['data', 'Data Desa'], ['potentials.index', 'Potensi Desa'], ['information.index', 'Informasi & Agenda'], ['gallery', 'Galeri'], ['contact', 'Kontak & Kontribusi']] as [$r, $l])
+                @foreach ([['profile', 'Profil Desa'], ['data', 'Data Desa'], ['potentials.index', 'Potensi Desa'], ['information.index', 'Informasi & Agenda'], ['gallery', 'Galeri'], ['contact', 'Kontak & Laporkan Desa']] as [$r, $l])
                     <li><a href="{{ route($r) }}" class="inline-flex min-h-10 items-center text-forest-100 hover:text-white hover:underline">{{ $l }}</a></li>
                 @endforeach
             </ul>
@@ -47,6 +47,7 @@
         <div class="container-page flex flex-col gap-3 py-6 text-sm text-forest-200 md:flex-row md:items-start md:justify-between">
             <div class="max-w-3xl space-y-1">
                 <p>&copy; {{ now()->year }} {{ $profile?->official_name ?? $site->village_name }}. Peta &copy; kontributor OpenStreetMap (ODbL).</p>
+                <p>Foto bertanda "Ilustrasi" berasal dari Wikimedia Commons, bukan foto Desa Marga Mulya. <a href="{{ route('gallery') }}#sumber-foto" class="underline hover:text-white">Sumber &amp; lisensi foto</a></p>
                 @if ($site->demo_notice)
                     <p class="flex gap-2 text-forest-300"><x-lucide-info class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ $site->demo_notice }}</p>
                 @endif

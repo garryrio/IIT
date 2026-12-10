@@ -45,27 +45,11 @@ class ContactController extends Controller
 
         $code = Tracking::normalize($input);
         if ($code === null) {
-            return ['input' => $input, 'item' => null, 'error' => 'Format kode tidak dikenali. Kode terdiri dari KW atau PS, tanda hubung, lalu 6 huruf/angka, contoh: KW-7K3QPX.'];
+            return ['input' => $input, 'item' => null, 'error' => 'Format kode tidak dikenali. Kode terdiri dari 2 huruf, tanda hubung, lalu 6 huruf/angka, contoh: LD-7K3QPX.'];
         }
         $item = Tracking::find($code);
 
         return ['input' => $code, 'item' => $item, 'error' => $item ? null : 'Kode pelacakan tidak ditemukan. Periksa kembali huruf dan angkanya.'];
-    }
-
-    public function message(Request $request): RedirectResponse
-    {
-        $this->guardSpam($request, 'pesan', '#form-pesan');
-        $data = $this->check($request, '#form-pesan', [
-            'name' => ['required', 'string', 'max:100'],
-            'contact' => ['required', 'string', 'max:120'],
-            'subject' => ['required', 'string', 'max:150'],
-            'message' => ['required', 'string', 'min:10', 'max:3000'],
-        ], ['name' => 'Nama', 'contact' => 'Email atau nomor WhatsApp', 'subject' => 'Subjek', 'message' => 'Pesan']);
-        $message = ContactMessage::create($data + ['status' => 'unread']);
-
-        return redirect()->to(route('contact').'#form-pesan')
-            ->with('message_sent', 'Terima kasih! Pesan Anda sudah kami terima dan akan ditindaklanjuti perangkat desa.')
-            ->with('tracking_code', $message->tracking_code);
     }
 
     public function contribute(Request $request): RedirectResponse
@@ -76,13 +60,13 @@ class ContactController extends Controller
             'contact' => ['nullable', 'string', 'max:120'],
             'category' => ['required', Rule::in(array_keys(CitizenSubmission::CATEGORIES))],
             'title' => ['required', 'string', 'max:150'],
-            'description' => ['required', 'string', 'min:20', 'max:3000'],
+            'description' => ['required', 'string', 'min:10', 'max:3000'],
             'location' => ['nullable', 'string', 'max:200'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'photo' => MediaStore::rules(false),
         ], [
-            'submitter_name' => 'Nama', 'contact' => 'Kontak', 'category' => 'Kategori', 'title' => 'Judul',
+            'submitter_name' => 'Nama', 'contact' => 'Kontak', 'category' => 'Jenis laporan', 'title' => 'Judul',
             'description' => 'Deskripsi', 'location' => 'Lokasi', 'photo' => 'Foto',
         ]);
 
@@ -91,7 +75,9 @@ class ContactController extends Controller
         $submission = CitizenSubmission::create($data + ['image_url' => $image, 'status' => 'pending']);
 
         return redirect()->to(route('contact').'#kontribusi')
-            ->with('contribution_sent', 'Terima kasih atas kontribusinya! Informasi Anda akan diperiksa admin desa sebelum dipublikasikan.')
+            ->with('contribution_sent', $submission->isArticle()
+                ? 'Terima kasih! Artikel Anda akan diperiksa admin desa sebelum diterbitkan di halaman Berita.'
+                : 'Terima kasih! Laporan Anda sudah diterima dan akan diperiksa serta ditindaklanjuti perangkat desa.')
             ->with('tracking_code', $submission->tracking_code);
     }
 

@@ -26,7 +26,6 @@
             <h3 id="{{ $id }}-judul" class="text-lg font-bold">{{ $group['category'] }}</h3>
             <p class="text-sm text-ink-soft">{{ $isLine ? $years->first().'–'.$years->last() : 'Tahun '.$years->implode(', ') }}@if ($group['total']) · Total {{ VillageStatistic::format($group['total']) }} {{ $group['unit'] }}@endif</p>
         </div>
-        <span class="badge bg-forest-50 text-forest-800">{{ VillageStatistic::CHART_TYPES[$group['type']] ?? 'Grafik' }}</span>
     </div>
 
     <div x-data="villageChart(@js($config))" class="relative mt-4 w-full overflow-hidden {{ $group['type'] === 'horizontal' ? 'h-[22rem]' : 'h-72' }}">

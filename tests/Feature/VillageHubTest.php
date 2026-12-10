@@ -126,9 +126,9 @@ class VillageHubTest extends TestCase
 
     public function test_honeypot_menolak_spam(): void
     {
-        $this->post('/kontak/pesan', ['_ts' => time() - 10, 'website' => 'http://spam.example', 'name' => 'Bot', 'contact' => 'bot@example.com', 'subject' => 'Spam', 'message' => 'Pesan spam panjang sekali'])
+        $this->post('/kontak/kontribusi', ['_ts' => time() - 10, 'website' => 'http://spam.example', 'submitter_name' => 'Bot', 'category' => 'lainnya', 'title' => 'Spam', 'description' => 'Pesan spam panjang sekali'])
             ->assertSessionHasErrors('form');
-        $this->assertDatabaseMissing('contact_messages', ['name' => 'Bot']);
+        $this->assertDatabaseMissing('citizen_submissions', ['submitter_name' => 'Bot']);
     }
 
     public function test_pencarian_mengelompokkan_hasil(): void

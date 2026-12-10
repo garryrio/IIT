@@ -25,7 +25,6 @@ Route::get('/informasi/{slug}', [InformationController::class, 'show'])->name('i
 Route::get('/informasi/{slug}/kalender.ics', [InformationController::class, 'ics'])->name('information.ics');
 Route::get('/galeri', [PageController::class, 'gallery'])->name('gallery');
 Route::get('/kontak', [ContactController::class, 'show'])->name('contact');
-Route::post('/kontak/pesan', [ContactController::class, 'message'])->name('contact.message');
 Route::post('/kontak/kontribusi', [ContactController::class, 'contribute'])->name('contact.contribute');
 
 Route::get('/cari.json', SearchController::class)->middleware('throttle:60,1')->name('search');

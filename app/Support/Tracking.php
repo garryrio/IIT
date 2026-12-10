@@ -7,7 +7,8 @@ use App\Models\ContactMessage;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Kode pelacakan kiriman warga, mis. KW-7K3QPX (kontribusi) atau PS-M4TQ2B (pesan/aspirasi).
+ * Kode pelacakan laporan warga, mis. LD-7K3QPX (Laporkan Desa).
+ * Kode lama KW- (kontribusi) dan PS- (pesan) tetap bisa dicek.
  * Huruf dan angka yang mudah tertukar (0/O, 1/I/L) tidak dipakai agar kode mudah dibacakan lewat telepon.
  */
 class Tracking
@@ -15,7 +16,7 @@ class Tracking
     public const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
     /** @var array<string, class-string<Model>> */
-    public const TYPES = ['KW' => CitizenSubmission::class, 'PS' => ContactMessage::class];
+    public const TYPES = ['LD' => CitizenSubmission::class, 'KW' => CitizenSubmission::class, 'PS' => ContactMessage::class];
 
     public static function generate(string $prefix): string
     {
@@ -32,7 +33,7 @@ class Tracking
     {
         $clean = strtoupper((string) preg_replace('/[\s\-]+/', '', (string) $input));
 
-        return preg_match('/^(KW|PS)([A-Z0-9]{6})$/', $clean, $m) ? $m[1].'-'.$m[2] : null;
+        return preg_match('/^(LD|KW|PS)([A-Z0-9]{6})$/', $clean, $m) ? $m[1].'-'.$m[2] : null;
     }
 
     public static function find(string $code): CitizenSubmission|ContactMessage|null

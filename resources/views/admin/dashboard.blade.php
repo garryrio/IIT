@@ -43,12 +43,12 @@
 
     <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <section class="rounded-2xl border border-stone-200 bg-white p-5" aria-labelledby="d-kontribusi">
-            <div class="flex items-center justify-between"><h3 id="d-kontribusi" class="font-bold">Kontribusi menunggu verifikasi</h3><a href="{{ route('admin.submissions.index', ['status' => 'pending']) }}" class="text-sm font-semibold text-forest-700 hover:underline">Semua</a></div>
+            <div class="flex items-center justify-between"><h3 id="d-kontribusi" class="font-bold">Laporan menunggu diperiksa</h3><a href="{{ route('admin.submissions.index', ['status' => 'pending']) }}" class="text-sm font-semibold text-forest-700 hover:underline">Semua</a></div>
             <ul class="mt-3 divide-y divide-stone-100">
                 @forelse ($pending as $s)
                     <li><a href="{{ route('admin.submissions.show', $s) }}" class="flex flex-col py-2.5 hover:text-forest-800"><span class="font-semibold">{{ $s->title }}</span><span class="text-sm text-stone-500">{{ $s->categoryLabel() }} · {{ $s->created_at->diffForHumans() }}</span></a></li>
                 @empty
-                    <li class="py-3 text-stone-500">Tidak ada kontribusi yang menunggu. 🎉</li>
+                    <li class="py-3 text-stone-500">Tidak ada laporan yang menunggu. 🎉</li>
                 @endforelse
             </ul>
         </section>

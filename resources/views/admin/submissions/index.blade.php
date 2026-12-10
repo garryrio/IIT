@@ -1,4 +1,4 @@
-<x-layouts.admin title="Kontribusi Warga">
+<x-layouts.admin title="Laporkan Desa">
     <p class="text-stone-600">Alur moderasi: <strong>warga mengirim → menunggu → admin memeriksa → disetujui/ditolak → dijadikan draf berita → diterbitkan</strong>.</p>
     <form method="GET" class="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-stone-200 bg-white p-4" role="search">
         <div class="min-w-48 flex-1"><label for="q" class="label">Cari</label><input id="q" name="q" type="search" value="{{ request('q') }}" placeholder="Judul, pengirim, atau kode KW-…" class="input"></div>
@@ -19,7 +19,7 @@
                         <td class="whitespace-nowrap text-stone-500">{{ $s->created_at->translatedFormat('d M Y') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="p-8 text-center text-stone-500">Belum ada kontribusi.</td></tr>
+                    <tr><td colspan="5" class="p-8 text-center text-stone-500">Belum ada laporan.</td></tr>
                 @endforelse
             </tbody>
         </table>

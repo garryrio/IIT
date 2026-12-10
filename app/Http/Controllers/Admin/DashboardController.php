@@ -23,7 +23,7 @@ class DashboardController extends Controller
             ['label' => 'Potensi desa', 'value' => Potential::count(), 'icon' => 'sprout', 'url' => route('admin.resource.index', 'potensi')],
             ['label' => 'Foto galeri', 'value' => GalleryItem::count(), 'icon' => 'images', 'url' => route('admin.resource.index', 'galeri')],
             ['label' => 'Indikator statistik', 'value' => VillageStatistic::count(), 'icon' => 'bar-chart-3', 'url' => route('admin.resource.index', 'statistik')],
-            ['label' => 'Kontribusi menunggu', 'value' => CitizenSubmission::where('status', 'pending')->count(), 'icon' => 'hand-heart', 'url' => route('admin.submissions.index', ['status' => 'pending']), 'alert' => true],
+            ['label' => 'Laporan menunggu', 'value' => CitizenSubmission::where('status', 'pending')->count(), 'icon' => 'hand-heart', 'url' => route('admin.submissions.index', ['status' => 'pending']), 'alert' => true],
             ['label' => 'Pesan belum dibaca', 'value' => ContactMessage::where('status', 'unread')->count(), 'icon' => 'mail', 'url' => route('admin.messages.index', ['status' => 'unread']), 'alert' => true],
         ];
 
@@ -31,7 +31,7 @@ class DashboardController extends Controller
             ->merge(InformationPost::latest('updated_at')->limit(6)->get()->map(fn ($p) => ['type' => $p->typeLabel(), 'title' => $p->title, 'status' => $p->status, 'at' => $p->updated_at, 'url' => route('admin.resource.edit', ['informasi', $p->id])]))
             ->merge(Potential::latest('updated_at')->limit(4)->get()->map(fn ($p) => ['type' => 'Potensi', 'title' => $p->name, 'status' => $p->status, 'at' => $p->updated_at, 'url' => route('admin.resource.edit', ['potensi', $p->id])]))
             ->merge(GalleryItem::latest('updated_at')->limit(4)->get()->map(fn ($p) => ['type' => 'Galeri', 'title' => $p->title, 'status' => $p->status, 'at' => $p->updated_at, 'url' => route('admin.resource.edit', ['galeri', $p->id])]))
-            ->merge(CitizenSubmission::latest('updated_at')->limit(4)->get()->map(fn ($s) => ['type' => 'Kontribusi', 'title' => $s->title, 'status' => $s->status, 'at' => $s->updated_at, 'url' => route('admin.submissions.show', $s)]))
+            ->merge(CitizenSubmission::latest('updated_at')->limit(4)->get()->map(fn ($s) => ['type' => 'Laporan', 'title' => $s->title, 'status' => $s->status, 'at' => $s->updated_at, 'url' => route('admin.submissions.show', $s)]))
             ->sortByDesc('at')->take(10)->values();
 
         return view('admin.dashboard', [

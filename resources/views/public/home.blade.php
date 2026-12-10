@@ -236,7 +236,7 @@
                         @if ($site->contribution_cta_text)<p class="mt-3 max-w-2xl text-lg text-forest-100">{{ $site->contribution_cta_text }}</p>@endif
                     </div>
                     <div class="flex flex-wrap gap-3 lg:justify-end">
-                        <a href="{{ route('contact') }}#kontribusi" class="btn btn-accent">Kirim kontribusi <x-lucide-arrow-right class="size-5" aria-hidden="true" /></a>
+                        <a href="{{ route('contact') }}#kontribusi" class="btn btn-accent">Laporkan Desa <x-lucide-arrow-right class="size-5" aria-hidden="true" /></a>
                         @if ($wa = $site->whatsappLink('Halo admin Desa Marga Mulya'))
                             <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn border border-white/30 text-white hover:bg-white/10">WhatsApp <span class="sr-only">(tab baru)</span></a>
                         @endif

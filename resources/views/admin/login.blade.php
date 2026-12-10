@@ -9,7 +9,7 @@
 </head>
 <body class="grid grid-cols-1 min-h-screen bg-cream lg:grid-cols-2">
     <div class="relative hidden overflow-hidden bg-forest-900 lg:block">
-        <img src="/images/seed/hero-sawah.svg" alt="" class="absolute inset-0 size-full object-cover opacity-50">
+        <img src="/images/foto/hero-sawah.webp" alt="" class="absolute inset-0 size-full object-cover opacity-50">
         <div class="relative flex h-full flex-col justify-end p-12 text-white">
             <x-brand-mark class="size-14" />
             <p class="mt-6 font-display text-4xl font-semibold">Kelola informasi desa tanpa menyentuh kode.</p>

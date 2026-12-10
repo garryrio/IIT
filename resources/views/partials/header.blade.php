@@ -43,7 +43,7 @@
                 <span class="hidden xl:inline">Cari</span>
             </button>
             <a href="{{ route('contact') }}#kontribusi" class="btn btn-primary btn-sm hidden sm:inline-flex">
-                <x-lucide-hand-heart class="size-4" aria-hidden="true" /> Kontribusi
+                <x-lucide-megaphone class="size-4" aria-hidden="true" /> Laporkan Desa
             </a>
             <button type="button" class="inline-grid size-11 place-items-center rounded-full text-forest-900 transition-[background-color,transform] duration-200 ease-[var(--ease-fluid)] hover:bg-forest-50 active:scale-[0.92] motion-reduce:active:scale-100 xl:hidden"
                     @click="toggle()" :aria-expanded="open.toString()" aria-controls="menu-seluler" aria-expanded="false">
@@ -74,7 +74,7 @@
                 @endforeach
             </ul>
             <a href="{{ route('contact') }}#kontribusi" @click="close()" class="btn btn-accent mt-4 w-full">
-                <x-lucide-hand-heart class="size-5" aria-hidden="true" /> Kirim Kontribusi Warga
+                <x-lucide-megaphone class="size-5" aria-hidden="true" /> Laporkan Desa
             </a>
         </nav>
     </div>

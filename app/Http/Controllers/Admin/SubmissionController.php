@@ -40,13 +40,13 @@ class SubmissionController extends Controller
     public function review(Request $request, CitizenSubmission $submission): RedirectResponse
     {
         $data = $request->validate([
-            'status' => ['required', Rule::in(['approved', 'rejected', 'pending'])],
+            'status' => ['required', Rule::in(array_keys(CitizenSubmission::STATUSES))],
             'admin_notes' => ['nullable', 'string', 'max:2000'],
             'public_reply' => ['nullable', 'string', 'max:2000'],
-        ], [], ['public_reply' => 'Balasan untuk pengirim']);
+        ], [], ['public_reply' => 'Hasil tindak lanjut']);
         $submission->update($data + ['reviewed_at' => $data['status'] === 'pending' ? null : now()]);
 
-        return back()->with('success', 'Kontribusi ditandai "'.CitizenSubmission::STATUSES[$data['status']].'".');
+        return back()->with('success', 'Laporan ditandai "'.CitizenSubmission::STATUSES[$data['status']].'".');
     }
 
     /** Ubah kontribusi yang disetujui menjadi draf berita agar dapat disunting lalu diterbitkan admin. */

@@ -26,11 +26,11 @@ class ParticipationTrackingTest extends TestCase
         return User::create(['name' => 'Admin Uji', 'email' => 'uji@margamulya.test', 'password' => 'rahasia-uji-123', 'is_admin' => true]);
     }
 
-    private function contribute(): CitizenSubmission
+    private function contribute(string $category = 'lingkungan'): CitizenSubmission
     {
         $this->post('/kontak/kontribusi', [
             '_ts' => time() - 10, 'submitter_name' => 'Bu Sari Pengirim', 'contact' => '0812-0000-1111',
-            'category' => 'lingkungan', 'title' => 'Lampu jalan padam', 'description' => 'Lampu jalan di gang RT 02 padam sejak seminggu terakhir.',
+            'category' => $category, 'title' => 'Lampu jalan padam', 'description' => 'Lampu jalan di gang RT 02 padam sejak seminggu terakhir.',
         ])->assertRedirect()->assertSessionHas('tracking_code');
 
         return CitizenSubmission::where('title', 'Lampu jalan padam')->firstOrFail();
@@ -44,7 +44,7 @@ class ParticipationTrackingTest extends TestCase
         ]);
 
         $s = CitizenSubmission::where('title', 'Kerja bakti RW 05')->firstOrFail();
-        $this->assertMatchesRegularExpression('/^KW-[A-HJ-NP-Z2-9]{6}$/', $s->tracking_code);
+        $this->assertMatchesRegularExpression('/^LD-[A-HJ-NP-Z2-9]{6}$/', $s->tracking_code);
         $res->assertOk()->assertSee($s->tracking_code);
     }
 
@@ -53,7 +53,7 @@ class ParticipationTrackingTest extends TestCase
         $s = $this->contribute();
 
         $this->get('/kontak?kode='.$s->tracking_code)->assertOk()
-            ->assertSee('Lampu jalan padam')->assertSee('Menunggu pemeriksaan')
+            ->assertSee('Lampu jalan padam')->assertSee('Menunggu diperiksa')->assertSee('Admin memeriksa dan menindaklanjuti')
             ->assertDontSee('Bu Sari Pengirim')->assertDontSee('0812-0000-1111');
 
         $this->actingAs($this->admin());
@@ -65,13 +65,13 @@ class ParticipationTrackingTest extends TestCase
 
         // Kode boleh diketik huruf kecil dan tanpa tanda hubung
         $this->get('/kontak?kode='.strtolower(str_replace('-', '', $s->tracking_code)))->assertOk()
-            ->assertSee('Disetujui')->assertSee('petugas sudah dijadwalkan memperbaiki lampu')
+            ->assertSee('Selesai ditindaklanjuti')->assertSee('Hasil tindak lanjut petugas')->assertSee('petugas sudah dijadwalkan memperbaiki lampu')
             ->assertDontSee('Catatan internal tidak untuk warga');
     }
 
     public function test_status_terbit_hanya_ditautkan_setelah_berita_benar_benar_terbit(): void
     {
-        $s = $this->contribute();
+        $s = $this->contribute('kegiatan');
         $this->actingAs($this->admin());
         $this->patch('/admin/kontribusi/'.$s->id, ['status' => 'approved'])->assertRedirect();
         $this->post('/admin/kontribusi/'.$s->id.'/jadikan-berita')->assertRedirect();
@@ -82,7 +82,7 @@ class ParticipationTrackingTest extends TestCase
 
         $post->update(['status' => 'published', 'published_at' => now()->subMinute()]);
         $this->get('/kontak?kode='.$s->tracking_code)->assertOk()
-            ->assertSee('Sudah terbit')->assertSee($post->url(), false);
+            ->assertSee('Sudah terbit')->assertSee('Baca artikelnya')->assertSee($post->url(), false);
     }
 
     public function test_kode_tidak_terdaftar_atau_tidak_valid_tidak_menampilkan_kiriman_apa_pun(): void
@@ -96,23 +96,26 @@ class ParticipationTrackingTest extends TestCase
         $this->assertNotNull($s->tracking_code);
     }
 
-    public function test_pesan_aspirasi_bisa_dilacak_sampai_dibalas_petugas(): void
+    public function test_laporan_sedang_ditindaklanjuti_tampil_di_tahap_kedua(): void
     {
-        $this->post('/kontak/pesan', [
-            '_ts' => time() - 10, 'name' => 'Warga Penanya', 'contact' => 'warga@example.com',
-            'subject' => 'Jadwal posyandu', 'message' => 'Kapan jadwal posyandu bulan depan di RW 03?',
-        ])->assertRedirect()->assertSessionHas('tracking_code');
-
-        $m = ContactMessage::where('subject', 'Jadwal posyandu')->firstOrFail();
-        $this->assertMatchesRegularExpression('/^PS-[A-HJ-NP-Z2-9]{6}$/', $m->tracking_code);
-        $this->get('/kontak?kode='.$m->tracking_code)->assertOk()
-            ->assertSee('Jadwal posyandu')->assertSee('Menunggu dibaca')->assertDontSee('warga@example.com');
-
+        $s = $this->contribute('aspirasi');
         $this->actingAs($this->admin());
-        $this->patch('/admin/pesan/'.$m->id, ['status' => 'archived', 'reply' => 'Posyandu RW 03 buka tanggal 5 pukul 08.00.'])->assertRedirect();
+        $this->patch('/admin/kontribusi/'.$s->id, ['status' => 'process'])->assertRedirect()->assertSessionHasNoErrors();
 
+        $this->get('/kontak?kode='.$s->tracking_code)->assertOk()
+            ->assertSee('Sedang ditindaklanjuti')->assertSee('Hasil laporan Anda');
+    }
+
+    public function test_form_pesan_lama_dihapus_tetapi_kode_ps_lama_tetap_bisa_dicek(): void
+    {
+        $this->post('/kontak/pesan', ['_ts' => time() - 10, 'name' => 'X', 'contact' => 'x@example.com', 'subject' => 'Y', 'message' => 'Pesan lama sekali'])
+            ->assertNotFound();
+        $this->get('/kontak')->assertOk()->assertSee('Laporkan Desa')->assertDontSee('Kirim pesan');
+
+        $m = ContactMessage::create(['name' => 'Warga Penanya', 'contact' => 'warga@example.com', 'subject' => 'Jadwal posyandu',
+            'message' => 'Kapan jadwal posyandu bulan depan?', 'status' => 'archived', 'reply' => 'Posyandu RW 03 buka tanggal 5.', 'replied_at' => now()]);
         $this->get('/kontak?kode='.$m->tracking_code)->assertOk()
-            ->assertSee('Posyandu RW 03 buka tanggal 5')->assertSee('Selesai');
+            ->assertSee('Posyandu RW 03 buka tanggal 5')->assertDontSee('warga@example.com');
     }
 
     public function test_admin_dapat_mencari_kiriman_dengan_kode_pelacakan(): void

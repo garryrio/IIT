@@ -10,17 +10,28 @@ class CitizenSubmission extends Model
 {
     use HasTrackingCode;
 
-    public const TRACKING_PREFIX = 'KW';
+    public const TRACKING_PREFIX = 'LD';
 
+    /** Jenis laporan. Kunci lama (potensi, kegiatan, infrastruktur, lingkungan, lainnya) tetap dipakai agar data lama sah. */
     public const CATEGORIES = [
-        'potensi' => 'Potensi lokal',
-        'kegiatan' => 'Kegiatan masyarakat',
-        'infrastruktur' => 'Infrastruktur',
-        'lingkungan' => 'Lingkungan',
-        'lainnya' => 'Informasi lainnya',
+        'lingkungan' => 'Masalah lingkungan',
+        'infrastruktur' => 'Jalan & fasilitas umum',
+        'layanan' => 'Layanan & administrasi desa',
+        'aspirasi' => 'Pertanyaan, saran & aspirasi',
+        'lainnya' => 'Laporan lainnya',
+        'kegiatan' => 'Artikel kegiatan warga',
+        'potensi' => 'Artikel potensi & UMKM',
     ];
 
-    public const STATUSES = ['pending' => 'Menunggu verifikasi', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
+    /** Kategori berupa artikel: hasil tindak lanjutnya adalah berita yang terbit di website. */
+    public const ARTICLE_CATEGORIES = ['kegiatan', 'potensi'];
+
+    public const STATUSES = [
+        'pending' => 'Menunggu diperiksa',
+        'process' => 'Sedang ditindaklanjuti',
+        'approved' => 'Selesai / disetujui',
+        'rejected' => 'Tidak dapat ditindaklanjuti',
+    ];
 
     protected $guarded = ['id'];
 
@@ -45,47 +56,57 @@ class CitizenSubmission extends Model
         return $this->published_post_id ? InformationPost::published()->find($this->published_post_id) : null;
     }
 
-    /** @return array{0: string, 1: string} [label, nada] ringkasan untuk halaman cek status */
+    public function isArticle(): bool
+    {
+        return in_array($this->category, self::ARTICLE_CATEGORIES, true);
+    }
+
+    /** @return array{0: string, 1: string} [label, nada] ringkasan untuk hasil cek kode */
     public function trackingHeadline(): array
     {
         return match (true) {
-            $this->status === 'pending' => ['Menunggu pemeriksaan', 'wait'],
-            $this->status === 'rejected' => ['Tidak disetujui', 'stop'],
+            $this->status === 'pending' => ['Menunggu diperiksa', 'wait'],
+            $this->status === 'process' => ['Sedang ditindaklanjuti', 'wait'],
+            $this->status === 'rejected' => [$this->isArticle() ? 'Tidak diterbitkan' : 'Tidak dapat ditindaklanjuti', 'stop'],
+            ! $this->isArticle() => ['Selesai ditindaklanjuti', 'done'],
             $this->livePost() !== null => ['Sudah terbit', 'done'],
-            default => ['Disetujui', 'done'],
+            default => ['Disetujui, segera terbit', 'wait'],
         };
     }
 
     /**
-     * Tahapan yang dilihat warga. state: done | current | upcoming | stopped.
+     * Tiga tahap yang dilihat warga: kirim & dapat kode → admin memeriksa dan menindaklanjuti → hasil tindak lanjut.
+     * state: done | current | upcoming | stopped.
      *
-     * @return list<array{label: string, state: string, date?: mixed, url?: string}>
+     * @return list<array{label: string, state: string, date?: mixed, url?: string, note?: string}>
      */
     public function trackingSteps(): array
     {
-        $steps = [['label' => 'Kiriman diterima', 'state' => 'done', 'date' => $this->created_at]];
+        $steps = [['label' => 'Laporan dikirim, kode diterima', 'state' => 'done', 'date' => $this->created_at]];
+        $checked = in_array($this->status, ['approved', 'rejected'], true);
+        $steps[] = ['label' => 'Admin memeriksa dan menindaklanjuti', 'state' => $checked ? 'done' : 'current',
+            'date' => $checked ? $this->reviewed_at : null,
+            'note' => $this->status === 'pending' ? 'Menunggu diperiksa' : ($this->status === 'process' ? 'Sedang ditindaklanjuti' : null)];
 
-        if ($this->status === 'pending') {
-            return [...$steps,
-                ['label' => 'Menunggu pemeriksaan admin', 'state' => 'current'],
-                ['label' => 'Keputusan moderasi', 'state' => 'upcoming'],
-                ['label' => 'Terbit di website', 'state' => 'upcoming'],
-            ];
+        if ($this->isArticle()) {
+            $post = $this->livePost();
+            $steps[] = match (true) {
+                $this->status === 'rejected' => ['label' => 'Tidak diterbitkan', 'state' => 'stopped', 'date' => $this->reviewed_at],
+                $post !== null => ['label' => 'Terbit di halaman Berita', 'state' => 'done', 'date' => $post->published_at, 'url' => $post->url()],
+                $this->status === 'approved' => ['label' => 'Sedang disiapkan untuk terbit', 'state' => 'current'],
+                default => ['label' => 'Terbit di halaman Berita', 'state' => 'upcoming'],
+            };
+
+            return $steps;
         }
 
-        $steps[] = ['label' => 'Diperiksa admin', 'state' => 'done', 'date' => $this->reviewed_at];
-        if ($this->status === 'rejected') {
-            return [...$steps, ['label' => 'Tidak disetujui untuk dipublikasikan', 'state' => 'stopped', 'date' => $this->reviewed_at]];
-        }
+        $steps[] = match ($this->status) {
+            'approved' => ['label' => 'Hasil tindak lanjut tersedia', 'state' => 'done', 'date' => $this->reviewed_at],
+            'rejected' => ['label' => 'Tidak dapat ditindaklanjuti', 'state' => 'stopped', 'date' => $this->reviewed_at],
+            default => ['label' => 'Hasil tindak lanjut', 'state' => 'upcoming'],
+        };
 
-        $steps[] = ['label' => 'Disetujui', 'state' => 'done', 'date' => $this->reviewed_at];
-        $post = $this->livePost();
-
-        return [...$steps, match (true) {
-            $post !== null => ['label' => 'Sudah terbit di website', 'state' => 'done', 'date' => $post->published_at, 'url' => $post->url()],
-            $this->published_post_id !== null => ['label' => 'Sedang disiapkan untuk terbit', 'state' => 'current'],
-            default => ['label' => 'Menunggu diterbitkan admin', 'state' => 'current'],
-        }];
+        return $steps;
     }
 
     public function trackingTitle(): string
