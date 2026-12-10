@@ -35,6 +35,85 @@ class VillageSeeder extends Seeder
 
     private const SOURCE = 'Data contoh berdasarkan struktur Data EcoQuest Desa Marga Mulya';
 
+    /** Sumber angka yang diambil dari artikel Wikipedia desa (penduduk, RT/RW, luas, kepala desa, mata pencaharian utama). */
+    public const WIKI_SOURCE = 'Wikipedia bahasa Indonesia: Marga Mulya, Mauk, Tangerang';
+
+    public const POPULATION = 7542;
+
+    /** Kategori yang angkanya langsung dari Wikipedia; kategori lain tetap data contoh. */
+    public static function sourceFor(string $category): string
+    {
+        return in_array($category, ['Ringkasan Desa', 'Penduduk Menurut Jenis Kelamin'], true) ? self::WIKI_SOURCE : self::SOURCE;
+    }
+
+    public const MALE = 3619;
+
+    public const FEMALE = 3923;
+
+    /** Infobox menulis "5360 km²" (salah satuan); 5,36 km² = 536 ha sesuai kepadatan ±1.300 jiwa/km². */
+    public const AREA_HA = 536.0;
+
+    public const RW = 5;
+
+    public const RT = 25;
+
+    public const HEAD_OF_VILLAGE = 'Abu Bakar';
+
+    public const OLD_DEMO_NOTICE = 'Seluruh data pada situs ini merupakan data contoh (dummy) untuk keperluan IIT Challenge 2026, disusun mengikuti struktur Data EcoQuest Desa Marga Mulya. Gambar berupa ilustrasi.';
+
+    public const DEMO_NOTICE = 'Jumlah penduduk, luas wilayah, RT/RW, dan kepala desa mengacu pada Wikipedia bahasa Indonesia. Data lain merupakan data contoh untuk IIT Challenge 2026, disusun mengikuti struktur Data EcoQuest Desa Marga Mulya. Gambar berupa ilustrasi.';
+
+    public const PROFILE_DESCRIPTION = 'Desa Marga Mulya adalah desa pesisir di Kecamatan Mauk yang dihuni 7.542 jiwa. Sebagian besar warganya bekerja sebagai nelayan, didukung peternak, buruh pabrik, petani, dan pelaku usaha rumahan yang aktif bergotong royong.';
+
+    public const GEOGRAPHY_NOTES = 'Wilayah desa berupa dataran rendah dekat pesisir utara Kabupaten Tangerang, dengan permukiman, tambak, dan persawahan. Luas wilayah ±536 ha (5,36 km²).';
+
+    /**
+     * Statistik yang mengikuti angka Wikipedia, berikut turunannya (tren, lahan, pekerjaan, pendidikan)
+     * yang disesuaikan agar totalnya cocok. Dipakai seeder dan perintah `desa:data-wikipedia`.
+     *
+     * @return list<array{0:string,1:string,2:float|int,3:string,4:int,5:string,6:int,7?:bool}>
+     */
+    public static function wikipediaStats(): array
+    {
+        $rows = [];
+        foreach ([2024 => [7465, 1996, 3582, 3883], 2025 => [self::POPULATION, 2018, self::MALE, self::FEMALE]] as $y => [$pop, $kk, $l, $p]) {
+            $rows[] = ['Ringkasan Desa', 'Jumlah penduduk', $pop, 'jiwa', $y, 'cards', 1, true];
+            $rows[] = ['Ringkasan Desa', 'Kepala keluarga (KK)', $kk, 'KK', $y, 'cards', 2, true];
+            $rows[] = ['Ringkasan Desa', 'Luas wilayah', self::AREA_HA, 'ha', $y, 'cards', 3, true];
+            $rows[] = ['Ringkasan Desa', 'Jumlah RT', self::RT, 'RT', $y, 'cards', 4, true];
+            $rows[] = ['Penduduk Menurut Jenis Kelamin', 'Laki-laki', $l, 'jiwa', $y, 'donut', 10];
+            $rows[] = ['Penduduk Menurut Jenis Kelamin', 'Perempuan', $p, 'jiwa', $y, 'donut', 11];
+        }
+        foreach ([2021 => 7176, 2022 => 7270, 2023 => 7366, 2024 => 7465, 2025 => self::POPULATION] as $y => $v) {
+            $rows[] = ['Tren Jumlah Penduduk', 'Jumlah penduduk', $v, 'jiwa', $y, 'line', 5];
+        }
+        $i = 0;
+        foreach (['Persawahan' => 188.0, 'Permukiman' => 142.6, 'Tambak' => 96.4, 'Pekarangan' => 44.8, 'Perkebunan' => 26.5,
+            'Prasarana umum lainnya' => 25.9, 'Perkuburan' => 5.4, 'Taman' => 3.6, 'Perkantoran' => 2.8] as $k => $v) {
+            $rows[] = ['Penggunaan Lahan', $k, $v, 'ha', 2025, 'donut', 20 + $i++];
+        }
+        $jobs = [2025 => ['Nelayan' => 1264, 'Buruh pabrik' => 892, 'Petani' => 618, 'Karyawan swasta' => 512, 'Peternak' => 236, 'Pengrajin' => 96, 'Guru' => 74, 'PNS' => 58, 'POLRI' => 12, 'TNI' => 9, 'Lainnya' => 529],
+            2024 => ['Nelayan' => 1241, 'Buruh pabrik' => 861, 'Petani' => 634, 'Karyawan swasta' => 498, 'Peternak' => 229, 'Pengrajin' => 91, 'Guru' => 71, 'PNS' => 57, 'POLRI' => 11, 'TNI' => 9, 'Lainnya' => 538]];
+        foreach ($jobs as $y => $list) {
+            $i = 0;
+            foreach ($list as $k => $v) {
+                $rows[] = ['Mata Pencaharian Pokok', $k, $v, 'orang', $y, 'horizontal', 30 + $i++];
+            }
+        }
+        $i = 0;
+        foreach (['Tidak/belum sekolah' => 895, 'SD/sederajat' => 2165, 'SMP/sederajat' => 1640, 'SMA/SMK/sederajat' => 2097, 'Diploma' => 236, 'S1' => 454, 'S2/S3' => 55] as $k => $v) {
+            $rows[] = ['Tingkat Pendidikan Penduduk', $k, $v, 'jiwa', 2025, 'bar', 40 + $i++];
+        }
+        foreach ([2024 => [4486, 352], 2025 => [4548, 331]] as $y => [$tk, $pk]) {
+            $rows[] = ['Angkatan Kerja', 'Tenaga kerja usia 18–56 tahun', $tk, 'orang', $y, 'bar', 50];
+            $rows[] = ['Angkatan Kerja', 'Pencari kerja terdaftar', $pk, 'orang', $y, 'bar', 51];
+        }
+        $rows[] = ['Pemerintahan & Keamanan', 'Jumlah RW', self::RW, 'unit', 2025, 'cards', 80];
+        $rows[] = ['Pemerintahan & Keamanan', 'Jumlah RT', self::RT, 'unit', 2025, 'cards', 80];
+
+        return $rows;
+    }
+
     public function run(): void
     {
         $this->settings();
@@ -95,7 +174,7 @@ class VillageSeeder extends Seeder
             'social_links' => [],
             'contribution_cta_title' => 'Punya informasi tentang desa?',
             'contribution_cta_text' => 'Kirimkan kabar kegiatan, potensi usaha, atau kondisi lingkungan di sekitar Anda. Setiap kontribusi diperiksa admin desa sebelum dipublikasikan.',
-            'demo_notice' => 'Seluruh data pada situs ini merupakan data contoh (dummy) untuk keperluan IIT Challenge 2026, disusun mengikuti struktur Data EcoQuest Desa Marga Mulya. Gambar berupa ilustrasi.',
+            'demo_notice' => self::DEMO_NOTICE,
             'show_income_summary' => true,
         ]);
     }
@@ -107,18 +186,18 @@ class VillageSeeder extends Seeder
             'district' => 'Mauk',
             'regency' => 'Kabupaten Tangerang',
             'province' => 'Banten',
-            'description' => 'Desa Marga Mulya adalah desa agraris dengan hamparan sawah yang luas, permukiman yang tertata di sepanjang jalan desa, serta warga yang aktif dalam kegiatan gotong royong, kelompok tani, dan usaha rumahan.',
+            'description' => self::PROFILE_DESCRIPTION,
             'history' => '<p>Bagian ini berisi sejarah singkat desa. <strong>Teks berikut adalah contoh</strong> dan perlu diganti dengan sejarah resmi dari pemerintah desa.</p><p>Nama "Marga Mulya" kerap dimaknai sebagai harapan akan jalan (marga) menuju kehidupan yang mulia dan sejahtera. Seiring waktu, desa berkembang dari kawasan pertanian menjadi desa yang juga tumbuh lewat usaha rumahan, pelatihan keterampilan, dan kegiatan kemasyarakatan.</p>',
             'vision' => 'Terwujudnya Desa Marga Mulya yang maju, mandiri, dan sejahtera melalui pelayanan yang terbuka serta pemberdayaan potensi lokal.',
             'mission' => "Meningkatkan kualitas pelayanan administrasi yang cepat dan transparan\nMengembangkan pertanian dan usaha mikro warga sebagai penggerak ekonomi desa\nMendorong partisipasi masyarakat dalam perencanaan dan pembangunan desa\nMenjaga kelestarian lingkungan dan kebersihan desa\nMemperluas akses pendidikan dan pelatihan keterampilan bagi warga",
-            'area_hectare' => 425.5,
+            'area_hectare' => self::AREA_HA,
             'border_north' => 'Lahan persawahan dan saluran irigasi',
             'border_east' => 'Jalan penghubung antardesa',
             'border_south' => 'Permukiman dan kebun warga',
             'border_west' => 'Aliran sungai kecil dan area perkebunan',
-            'geography_notes' => 'Wilayah desa didominasi dataran rendah. Sebagian besar lahan dimanfaatkan sebagai persawahan dan permukiman (data contoh).',
-            'rw_count' => 6,
-            'rt_count' => 24,
+            'geography_notes' => self::GEOGRAPHY_NOTES,
+            'rw_count' => self::RW,
+            'rt_count' => self::RT,
             'image_url' => $this->img('balai-desa'),
         ]);
     }
@@ -126,15 +205,13 @@ class VillageSeeder extends Seeder
     private function officials(): void
     {
         $rows = [
-            ['Ahmad Suryadi', 'Kepala Desa', 'Pemerintah Desa', 'Perangkat Desa', 'Laki-laki', 'S1'],
+            [self::HEAD_OF_VILLAGE, 'Kepala Desa', 'Pemerintah Desa', 'Perangkat Desa', 'Laki-laki', 'S1'],
             ['Siti Rahmawati', 'Sekretaris Desa', 'Pemerintah Desa', 'PNS', 'Perempuan', 'S1'],
             ['Budi Santoso', 'Kaur Keuangan', 'Pemerintah Desa', 'Perangkat Desa', 'Laki-laki', 'D3'],
             ['Dewi Lestari', 'Kaur Umum & Perencanaan', 'Pemerintah Desa', 'Perangkat Desa', 'Perempuan', 'S1'],
             ['Agus Setiawan', 'Kasi Pemerintahan', 'Pemerintah Desa', 'Perangkat Desa', 'Laki-laki', 'SMA/SMK'],
             ['Rina Marlina', 'Kasi Kesejahteraan', 'Pemerintah Desa', 'Perangkat Desa', 'Perempuan', 'S1'],
             ['Hendra Gunawan', 'Kasi Pelayanan', 'Pemerintah Desa', 'Perangkat Desa', 'Laki-laki', 'SMA/SMK'],
-            ['Joko Prasetyo', 'Kepala Dusun I', 'Pemerintah Desa', 'Perangkat Desa', 'Laki-laki', 'SMA/SMK'],
-            ['Nurhayati', 'Kepala Dusun II', 'Pemerintah Desa', 'Perangkat Desa', 'Perempuan', 'SMA/SMK'],
             ['Dedi Kurniawan', 'Ketua BPD', 'BPD', 'Non-PNS', 'Laki-laki', 'S1'],
             ['Wulan Sari', 'Anggota BPD', 'BPD', 'Non-PNS', 'Perempuan', 'D3'],
             ['Sri Wahyuni', 'Pendamping Desa (Kecamatan)', 'Kecamatan', 'PNS', 'Perempuan', 'S1'],
@@ -166,51 +243,15 @@ class VillageSeeder extends Seeder
     private function stat(string $cat, string $ind, float $val, string $unit, int $year, string $chart, int $order, bool $hl = false): void
     {
         VillageStatistic::create(['category' => $cat, 'indicator' => $ind, 'value' => $val, 'unit' => $unit, 'year' => $year,
-            'chart_type' => $chart, 'display_order' => $order, 'is_highlight' => $hl, 'source' => self::SOURCE, 'is_published' => true]);
+            'chart_type' => $chart, 'display_order' => $order, 'is_highlight' => $hl, 'source' => self::sourceFor($cat), 'is_published' => true]);
     }
 
     private function statistics(): void
     {
-        // Ringkasan (kartu & beranda) — dua tahun agar filter tahun dapat digunakan
-        foreach ([2024 => [6771, 1996, 3402, 3369], 2025 => [6842, 2018, 3451, 3391]] as $y => [$pop, $kk, $l, $p]) {
-            $this->stat('Ringkasan Desa', 'Jumlah penduduk', $pop, 'jiwa', $y, 'cards', 1, true);
-            $this->stat('Ringkasan Desa', 'Kepala keluarga (KK)', $kk, 'KK', $y, 'cards', 2, true);
-            $this->stat('Ringkasan Desa', 'Luas wilayah', 425.5, 'ha', $y, 'cards', 3, true);
-            $this->stat('Ringkasan Desa', 'Jumlah RT', 24, 'RT', $y, 'cards', 4, true);
-            $this->stat('Penduduk Menurut Jenis Kelamin', 'Laki-laki', $l, 'jiwa', $y, 'donut', 10);
-            $this->stat('Penduduk Menurut Jenis Kelamin', 'Perempuan', $p, 'jiwa', $y, 'donut', 11);
+        foreach (self::wikipediaStats() as $row) {
+            $this->stat(...$row);
         }
 
-        foreach ([2021 => 6512, 2022 => 6601, 2023 => 6688, 2024 => 6771, 2025 => 6842] as $y => $v) {
-            $this->stat('Tren Jumlah Penduduk', 'Jumlah penduduk', $v, 'jiwa', $y, 'line', 5);
-        }
-
-        $land = ['Persawahan' => 196.4, 'Permukiman' => 118.2, 'Pekarangan' => 41.3, 'Perkebunan' => 38.5,
-            'Prasarana umum lainnya' => 21.5, 'Perkuburan' => 4.6, 'Taman' => 3.2, 'Perkantoran' => 1.8];
-        $i = 0;
-        foreach ($land as $k => $v) {
-            $this->stat('Penggunaan Lahan', $k, $v, 'ha', 2025, 'donut', 20 + $i++);
-        }
-
-        $jobs = [2025 => ['Petani' => 1184, 'Karyawan swasta' => 1036, 'Pengrajin' => 142, 'Nelayan' => 96, 'Guru' => 74, 'PNS' => 58, 'POLRI' => 12, 'TNI' => 9, 'Lainnya' => 1247],
-            2024 => ['Petani' => 1203, 'Karyawan swasta' => 998, 'Pengrajin' => 131, 'Nelayan' => 99, 'Guru' => 71, 'PNS' => 57, 'POLRI' => 11, 'TNI' => 9, 'Lainnya' => 1221]];
-        foreach ($jobs as $y => $rows) {
-            $i = 0;
-            foreach ($rows as $k => $v) {
-                $this->stat('Mata Pencaharian Pokok', $k, $v, 'orang', $y, 'horizontal', 30 + $i++);
-            }
-        }
-
-        $edu = ['Tidak/belum sekolah' => 812, 'SD/sederajat' => 1964, 'SMP/sederajat' => 1488, 'SMA/SMK/sederajat' => 1902, 'Diploma' => 214, 'S1' => 412, 'S2/S3' => 50];
-        $i = 0;
-        foreach ($edu as $k => $v) {
-            $this->stat('Tingkat Pendidikan Penduduk', $k, $v, 'jiwa', 2025, 'bar', 40 + $i++);
-        }
-
-        foreach ([2024 => [4071, 341], 2025 => [4126, 318]] as $y => [$tk, $pk]) {
-            $this->stat('Angkatan Kerja', 'Tenaga kerja usia 18–56 tahun', $tk, 'orang', $y, 'bar', 50);
-            $this->stat('Angkatan Kerja', 'Pencari kerja terdaftar', $pk, 'orang', $y, 'bar', 51);
-        }
         foreach ([2024 => [58, 9], 2025 => [64, 7]] as $y => [$n, $c]) {
             $this->stat('Peristiwa Kependudukan', 'Pernikahan', $n, 'peristiwa', $y, 'bar', 55);
             $this->stat('Peristiwa Kependudukan', 'Perceraian', $c, 'peristiwa', $y, 'bar', 56);
@@ -234,7 +275,7 @@ class VillageSeeder extends Seeder
             $this->stat('Pendidikan Kesetaraan', $k, $v, 'peserta', 2025, 'bar', 75);
         }
 
-        foreach (['Pos polisi' => 1, 'Anggota Linmas' => 32, 'Pos kamling' => 14, 'Jumlah RW' => 6, 'Jumlah RT' => 24] as $k => $v) {
+        foreach (['Pos polisi' => 1, 'Anggota Linmas' => 32, 'Pos kamling' => 14] as $k => $v) {
             $this->stat('Pemerintahan & Keamanan', $k, $v, in_array($k, ['Anggota Linmas']) ? 'orang' : 'unit', 2025, 'cards', 80);
         }
 

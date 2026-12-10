@@ -34,7 +34,7 @@ class PotentialCatalogTest extends TestCase
             ->assertSee('role="tablist"', false)
             ->assertSee($featured->name)
             ->assertSee('Jelajah per sektor')
-            ->assertSee('196,4 ha sawah')            // angka sektor dari Data Desa
+            ->assertSee('188 ha sawah')            // angka sektor dari Data Desa
             ->assertSee('Data Desa</a> tahun 2025', false)
             ->assertSee('Beras Rp13.000–Rp15.000/kg') // harga tampil di kartu katalog
             ->assertSee(route('contact', ['kategori' => 'potensi']).'#kontribusi', false);

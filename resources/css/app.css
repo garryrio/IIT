@@ -183,7 +183,7 @@
     .card-hover { @apply transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]; }
 
     .chip {
-        @apply relative isolate inline-flex min-h-11 items-center gap-1.5 overflow-hidden rounded-full border border-line bg-paper px-4 py-1.5 text-sm font-semibold text-ink-soft select-none
+        @apply relative isolate inline-flex shrink-0 min-h-11 items-center gap-1.5 overflow-hidden rounded-full border border-line bg-paper px-4 py-1.5 text-sm font-semibold text-ink-soft select-none
         hover:border-forest-400 hover:text-forest-800;
         -webkit-tap-highlight-color: transparent;
         transition-property: transform, color, background-color, border-color, box-shadow;

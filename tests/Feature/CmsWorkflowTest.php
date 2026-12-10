@@ -50,9 +50,9 @@ class CmsWorkflowTest extends TestCase
         $this->post('/admin/kelola/statistik', ['category' => 'Kategori Karangan', 'indicator' => 'X', 'value' => 1, 'year' => 2025, 'chart_type' => 'bar'])
             ->assertSessionHasErrors('category');
 
-        $this->post('/admin/kelola/statistik', ['category' => 'Penggunaan Lahan', 'indicator' => 'Tambak', 'value' => 2.5, 'unit' => 'ha', 'year' => 2025, 'chart_type' => 'donut'])
+        $this->post('/admin/kelola/statistik', ['category' => 'Penggunaan Lahan', 'indicator' => 'Kolam ikan', 'value' => 2.5, 'unit' => 'ha', 'year' => 2025, 'chart_type' => 'donut'])
             ->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('village_statistics', ['category' => 'Penggunaan Lahan', 'indicator' => 'Tambak']);
+        $this->assertDatabaseHas('village_statistics', ['category' => 'Penggunaan Lahan', 'indicator' => 'Kolam ikan']);
     }
 
     public function test_hanya_super_admin_yang_bisa_mengelola_kategori(): void
