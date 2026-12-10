@@ -46,7 +46,7 @@ class InformationController extends Controller
                 ->orWhere(fn ($e) => $e->where('type', 'event')->where('event_date', '<', $today)));
         }
 
-        $posts = $query->orderByRaw('COALESCE(event_date, DATE(published_at)) DESC')->orderByDesc('id')->paginate(9)->withQueryString();
+        $posts = $query->orderByRaw('COALESCE(event_date, DATE(published_at)) DESC')->orderByDesc('id')->paginate(10)->withQueryString();
 
         $calendarEvents = InformationPost::published()->where('type', 'event')->whereNotNull('event_date')
             ->orderBy('event_date')->get()->map(fn (InformationPost $p) => [
