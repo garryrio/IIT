@@ -24,7 +24,8 @@ class GalleryResource extends Resource
     {
         return [
             Field::make('title', 'Judul foto')->required()->full(),
-            Field::make('image_url', 'Foto', 'image')->required()->help('Wajib diisi. JPG/PNG/WebP, maks 2 MB (otomatis diperkecil).'),
+            Field::make('image_url', 'Foto utama (sampul)', 'image')->required()->help('Wajib diisi. JPG/PNG/WebP, maks 2 MB (otomatis diperkecil).'),
+            Field::make('photos', 'Foto tambahan (album)', 'images')->help('Opsional, untuk kegiatan dengan lebih dari satu foto. Pilih beberapa foto sekaligus (maks. 6 per simpan, total 12). Foto utama di atas tetap menjadi sampul.'),
             Field::make('alt_text', 'Teks alternatif (alt text)')->required()->full()->help('Jelaskan isi foto untuk pengguna pembaca layar.'),
             Field::make('description', 'Deskripsi', 'textarea'),
             Field::make('category', 'Kategori', 'select')->options(GalleryItem::CATEGORIES)->required(),

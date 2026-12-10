@@ -35,7 +35,7 @@ class Field
     {
         $f = new static($name, $label);
         $f->type = $type;
-        if (in_array($type, ['textarea', 'richtext', 'image', 'latlng', 'keyvalue'], true)) {
+        if (in_array($type, ['textarea', 'richtext', 'image', 'images', 'latlng', 'keyvalue'], true)) {
             $f->full = true;
         }
 
@@ -114,6 +114,11 @@ class Field
 
         return match ($this->type) {
             'image' => [$this->name.'_file' => MediaStore::rules(false), $this->name.'_remove' => ['nullable', 'boolean']],
+            // Beberapa foto sekaligus: foto lama yang dipertahankan + unggahan baru (dibatasi agar muat batas unggah Vercel 4,5 MB).
+            'images' => [
+                $this->name.'_keep' => ['nullable', 'array'], $this->name.'_keep.*' => ['string', 'max:255'],
+                $this->name.'_files' => ['nullable', 'array', 'max:6'], $this->name.'_files.*' => MediaStore::rules(true),
+            ],
             'latlng' => [
                 $this->name => ['nullable', 'numeric', 'between:-90,90', 'required_with:'.$this->lngField],
                 $this->lngField => ['nullable', 'numeric', 'between:-180,180', 'required_with:'.$this->name],

@@ -54,7 +54,6 @@
                                 <button type="button" class="chip !min-h-9" @click="quick('{{ $s }}')">{{ $s }}</button>
                             @endforeach
                         </div>
-                        <p class="mt-4 text-sm text-ink-soft">Tip: tekan <kbd class="rounded border border-line px-1">Ctrl</kbd> + <kbd class="rounded border border-line px-1">K</kbd> atau <kbd class="rounded border border-line px-1">/</kbd> dari halaman mana pun.</p>
                     </div>
                 </template>
 

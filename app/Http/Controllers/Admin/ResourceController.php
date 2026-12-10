@@ -115,6 +115,9 @@ class ResourceController extends Controller
                 if ($f->type === 'image') {
                     MediaStore::delete($model->{$f->name});
                 }
+                if ($f->type === 'images') {
+                    array_map(MediaStore::delete(...), (array) $model->{$f->name});
+                }
             }
             $model->delete();
         });
@@ -158,7 +161,7 @@ class ResourceController extends Controller
                 $request->merge([$f->name => preg_replace('/\D/', '', $request->input($f->name))]);
             }
         }
-        $data = $request->validate($rules, [], collect($r::fields())->mapWithKeys(fn (Field $f) => [$f->name => $f->label, $f->name.'_file' => $f->label])->all());
+        $data = $request->validate($rules, [], collect($r::fields())->mapWithKeys(fn (Field $f) => [$f->name => $f->label, $f->name.'_file' => $f->label, $f->name.'_files' => $f->label, $f->name.'_files.*' => $f->label])->all());
 
         $payload = [];
         $newFiles = [];
@@ -175,6 +178,22 @@ class ResourceController extends Controller
                     if ($f->required && empty($payload[$f->name] ?? $model->{$f->name})) {
                         throw ValidationException::withMessages([$f->name.'_file' => $f->label.' wajib diunggah.']);
                     }
+                    break;
+                case 'images':
+                    // Hanya URL yang memang milik data ini yang boleh dipertahankan.
+                    $current = array_values((array) $model->{$f->name});
+                    $kept = array_values(array_intersect($current, (array) $request->input($f->name.'_keep', [])));
+                    $max = defined($r::$model.'::MAX_PHOTOS') ? $r::$model::MAX_PHOTOS : 12;
+                    $incoming = (array) $request->file($f->name.'_files', []);
+                    if (count($kept) + count($incoming) > $max) {
+                        throw ValidationException::withMessages([$f->name.'_files' => $f->label." paling banyak $max foto. Hapus beberapa foto lama atau unggah lebih sedikit."]);
+                    }
+                    foreach ($incoming as $file) {
+                        $url = MediaStore::store($file);
+                        $newFiles[] = $url;
+                        $kept[] = $url;
+                    }
+                    $payload[$f->name] = $kept ?: null;
                     break;
                 case 'boolean':
                     $payload[$f->name] = $request->boolean($f->name);
@@ -198,6 +217,9 @@ class ResourceController extends Controller
         foreach ($r::fields() as $f) {
             if ($f->type === 'image' && array_key_exists($f->name, $payload) && $model->{$f->name} !== $payload[$f->name]) {
                 $old[] = $model->{$f->name};
+            }
+            if ($f->type === 'images') {
+                array_push($old, ...array_diff((array) $model->{$f->name}, (array) ($payload[$f->name] ?? [])));
             }
         }
         $model->fill($payload)->save();

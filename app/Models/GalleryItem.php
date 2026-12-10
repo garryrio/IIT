@@ -22,7 +22,16 @@ class GalleryItem extends Model
 
     protected function casts(): array
     {
-        return ['event_date' => 'date'];
+        return ['event_date' => 'date', 'photos' => 'array'];
+    }
+
+    /** Batas foto tambahan per kegiatan (di luar foto utama). */
+    public const MAX_PHOTOS = 12;
+
+    /** Semua foto kegiatan: foto utama lalu foto tambahan. @return list<string> */
+    public function allImages(): array
+    {
+        return array_values(array_filter([$this->image_url, ...($this->photos ?? [])]));
     }
 
     public function categoryLabel(): string

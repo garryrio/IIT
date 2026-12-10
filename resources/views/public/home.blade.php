@@ -27,7 +27,6 @@
                         class="mt-8 flex min-h-12 w-full max-w-md items-center gap-3 rounded-full border border-line bg-paper px-4 text-left text-ink-soft shadow-[var(--shadow-soft)] hover:border-forest-400">
                     <x-lucide-search class="size-5 text-forest-700" aria-hidden="true" />
                     <span class="flex-1">Cari layanan, agenda, atau potensi…</span>
-                    <kbd class="hidden rounded-md border border-line px-1.5 text-xs sm:inline">Ctrl K</kbd>
                 </button>
             </div>
 

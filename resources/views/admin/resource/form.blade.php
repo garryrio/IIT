@@ -74,6 +74,34 @@
                                             </div>
                                         </div>
                                         @break
+                                    @case('images')
+                                        {{-- Album: foto lama (bisa dihapus) + beberapa foto baru sekaligus --}}
+                                        <div x-data="imagesField(@js(array_values((array) $value)), {{ (int) config('village.media_max_kb') }}, {{ defined(get_class($model).'::MAX_PHOTOS') ? $model::MAX_PHOTOS : 12 }})" class="rounded-xl border border-dashed border-stone-300 p-3">
+                                            <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6" x-show="kept.length || added.length">
+                                                <template x-for="(url, i) in kept" :key="url">
+                                                    <li class="relative">
+                                                        <img :src="url" :alt="'Foto tambahan ' + (i + 1)" class="aspect-square w-full rounded-lg bg-stone-100 object-cover">
+                                                        <input type="hidden" name="{{ $f->name }}_keep[]" :value="url">
+                                                        <button type="button" @click="drop(i)" class="absolute top-1 right-1 inline-flex size-8 items-center justify-center rounded-full bg-white/95 text-red-700 shadow" :aria-label="'Hapus foto tambahan ' + (i + 1)"><x-lucide-x class="size-4" aria-hidden="true" /></button>
+                                                    </li>
+                                                </template>
+                                                <template x-for="(p, i) in added" :key="p.url">
+                                                    <li class="relative">
+                                                        <img :src="p.url" :alt="'Foto baru ' + (i + 1)" class="aspect-square w-full rounded-lg bg-stone-100 object-cover ring-2 ring-forest-600">
+                                                        <span class="absolute bottom-1 left-1 rounded-full bg-forest-800 px-2 py-0.5 text-xs font-semibold text-white">Baru</span>
+                                                    </li>
+                                                </template>
+                                            </ul>
+                                            <p x-show="!kept.length && !added.length" class="text-sm text-stone-500">Belum ada foto tambahan.</p>
+                                            <div class="mt-3 grid gap-2">
+                                                <input id="{{ $id }}" x-ref="files" type="file" name="{{ $f->name }}_files[]" multiple accept="image/jpeg,image/png,image/webp" @change="onChange($event)" class="w-full max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-forest-800 file:px-4 file:py-2 file:font-semibold file:text-white" @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif>
+                                                <p class="text-sm text-stone-500" x-text="(kept.length + added.length) + ' dari ' + max + ' foto tambahan'"></p>
+                                                <button type="button" x-show="added.length" @click="clearNew()" class="btn btn-ghost btn-sm justify-self-start">Batalkan foto baru</button>
+                                                <p x-show="busy" class="text-sm text-stone-500" role="status">Memproses foto…</p>
+                                                <p x-show="error" x-text="error" class="field-error" role="alert"></p>
+                                            </div>
+                                        </div>
+                                        @break
                                     @case('latlng')
                                         @php $lngValue = old($f->lngField, $model->{$f->lngField}); @endphp
                                         <div x-data="mapPicker(@js($value), @js($lngValue), @js($center))" class="grid gap-3">

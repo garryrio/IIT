@@ -38,10 +38,9 @@
         <div class="flex items-center gap-1.5">
             <button type="button" @click="$dispatch('open-search')"
                     class="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-sm font-semibold text-ink-soft transition-[border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-fluid)] hover:border-forest-400 hover:text-forest-900 hover:shadow-[var(--shadow-soft)] active:scale-[0.96] motion-reduce:active:scale-100"
-                    aria-label="Cari informasi (Ctrl + K)">
+                    aria-label="Cari informasi">
                 <x-lucide-search class="size-[1.15rem] transition-transform duration-300 ease-[var(--ease-fluid)] group-hover:scale-110 group-hover:-rotate-12 motion-reduce:transform-none" aria-hidden="true" />
                 <span class="hidden xl:inline">Cari</span>
-                <kbd class="hidden rounded-md border border-line bg-cream px-1.5 py-0.5 font-sans text-[0.7rem] text-ink-soft xl:inline">Ctrl K</kbd>
             </button>
             <a href="{{ route('contact') }}#kontribusi" class="btn btn-primary btn-sm hidden sm:inline-flex">
                 <x-lucide-hand-heart class="size-4" aria-hidden="true" /> Kontribusi

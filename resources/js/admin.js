@@ -132,6 +132,68 @@ Alpine.data('imageField', (current = null, maxKb = 2048) => ({
     },
 }));
 
+// Album foto: pertahankan foto lama, tambahkan beberapa foto baru (diperkecil di peramban sebelum diunggah).
+Alpine.data('imagesField', (current = [], maxKb = 2048, max = 12) => ({
+    kept: [...current],
+    added: [],
+    max,
+    busy: false,
+    error: '',
+    drop(i) {
+        this.kept.splice(i, 1);
+    },
+    clearNew() {
+        this.added.forEach((p) => URL.revokeObjectURL(p.url));
+        this.added = [];
+        this.$refs.files.value = '';
+        this.error = '';
+    },
+    async onChange(e) {
+        const input = e.target;
+        const files = [...input.files];
+        this.clearNew();
+        if (!files.length) return;
+        if (files.some((f) => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type))) {
+            this.error = 'Semua foto harus berformat JPG, PNG, atau WebP.';
+            return;
+        }
+        if (files.length > 6) {
+            this.error = 'Pilih paling banyak 6 foto sekali simpan. Simpan dulu, lalu tambahkan lagi.';
+            return;
+        }
+        if (this.kept.length + files.length > this.max) {
+            this.error = `Total foto tambahan paling banyak ${this.max}. Hapus beberapa foto lama dulu.`;
+            return;
+        }
+        this.busy = true;
+        try {
+            const dt = new DataTransfer();
+            let total = 0;
+            for (const file of files) {
+                const resized = await resize(file, 1920, 0.82);
+                const out = resized && resized.size < file.size ? resized : file;
+                if (out.size > maxKb * 1024) {
+                    this.clearNew();
+                    this.error = `"${file.name}" masih di atas ${Math.round(maxKb / 1024)} MB setelah diperkecil.`;
+                    return;
+                }
+                total += out.size;
+                dt.items.add(out);
+                this.added.push({ url: URL.createObjectURL(out) });
+            }
+            // Batas unggah server (Vercel) sekitar 4,5 MB per kiriman.
+            if (total > 4 * 1024 * 1024) {
+                this.clearNew();
+                this.error = 'Ukuran foto terlalu besar untuk sekali simpan. Pilih lebih sedikit foto, simpan, lalu tambahkan lagi.';
+                return;
+            }
+            input.files = dt.files;
+        } finally {
+            this.busy = false;
+        }
+    },
+}));
+
 async function resize(file, max, quality) {
     try {
         const bitmap = await createImageBitmap(file);

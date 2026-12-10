@@ -427,7 +427,9 @@ class VillageSeeder extends Seeder
         foreach ($rows as [$title, $cat, $img, $alt, $days]) {
             GalleryItem::create(['title' => $title, 'category' => $cat, 'image_url' => $this->img($img), 'alt_text' => $alt,
                 'description' => 'Dokumentasi contoh: '.Str::lower($title).' di Desa Marga Mulya.', 'event_date' => Carbon::today()->addDays($days),
-                'location' => 'Desa Marga Mulya', 'status' => 'published']);
+                'location' => 'Desa Marga Mulya', 'status' => 'published',
+                // Contoh album: satu kegiatan dengan beberapa foto.
+                'photos' => $img === 'gotong-royong' ? [$this->img('jalan-desa'), $this->img('lapangan')] : null]);
         }
     }
 
