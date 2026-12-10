@@ -56,6 +56,14 @@ class VillageSeeder extends Seeder
     }
 
     /** Foto ilustrasi berlisensi bebas (bertanda "Ilustrasi") bila ada; selain itu gambar vektor bawaan. */
+    /** @return list<string>|null */
+    public static function album(string $cover): ?array
+    {
+        $names = config('photo_albums.'.$cover);
+
+        return $names ? array_map(fn ($n) => '/images/foto/'.$n.'.webp', $names) : null;
+    }
+
     public static function photo(string $name): string
     {
         return array_key_exists($name, config('photo_credits', [])) ? '/images/foto/'.$name.'.webp' : '/images/seed/'.$name.'.svg';
@@ -435,7 +443,7 @@ class VillageSeeder extends Seeder
                 'description' => 'Dokumentasi contoh: '.Str::lower($title).' di Desa Marga Mulya.', 'event_date' => Carbon::today()->addDays($days),
                 'location' => 'Desa Marga Mulya', 'status' => 'published',
                 // Contoh album: satu kegiatan dengan beberapa foto.
-                'photos' => $img === 'gotong-royong' ? [$this->img('jalan-desa'), $this->img('lapangan')] : null]);
+                'photos' => self::album($img)]);
         }
     }
 

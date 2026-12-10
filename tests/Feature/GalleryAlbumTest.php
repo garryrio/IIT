@@ -75,7 +75,7 @@ class GalleryAlbumTest extends TestCase
 
     public function test_foto_tunggal_tidak_menampilkan_penanda_album(): void
     {
-        $single = GalleryItem::where('title', 'Musyawarah desa')->firstOrFail();
+        $single = GalleryItem::where('title', 'Kantor desa')->firstOrFail();
         $this->assertCount(1, $single->allImages());
         $this->get('/galeri')->assertOk()->assertSee('3 foto'); // contoh album dari seeder
     }
@@ -94,5 +94,27 @@ class GalleryAlbumTest extends TestCase
         $this->assertSame('/media/9/foto-asli.jpg', $unggahan->fresh()->image_url);
         $this->assertFileExists(public_path('images/foto/musyawarah.webp'));
         $this->get('/galeri')->assertOk()->assertSee('Sumber & lisensi foto ilustrasi');
+    }
+
+    public function test_isi_album_hanya_mengisi_album_bawaan_yang_kosong(): void
+    {
+        $kosong = GalleryItem::where('title', 'Posyandu Melati')->firstOrFail();
+        $kosong->update(['photos' => null]);
+        $milikAdmin = GalleryItem::where('title', 'Pasar tani mingguan')->firstOrFail();
+        $milikAdmin->update(['photos' => ['/media/3/pasar-asli.jpg']]);
+        $unggahan = GalleryItem::where('title', 'Taman desa')->firstOrFail();
+        $unggahan->update(['image_url' => '/media/4/taman-asli.jpg', 'photos' => null]);
+
+        $this->artisan('desa:isi-album', ['--force' => true])->assertSuccessful();
+
+        $this->assertSame(['/images/foto/posyandu-2.webp', '/images/foto/posyandu-3.webp'], $kosong->fresh()->photos);
+        $this->assertSame(['/media/3/pasar-asli.jpg'], $milikAdmin->fresh()->photos);
+        $this->assertNull($unggahan->fresh()->photos);
+        foreach (config('photo_albums') as $names) {
+            foreach ($names as $name) {
+                $this->assertFileExists(public_path("images/foto/$name.webp"));
+                $this->assertArrayHasKey($name, config('photo_credits'));
+            }
+        }
     }
 }
